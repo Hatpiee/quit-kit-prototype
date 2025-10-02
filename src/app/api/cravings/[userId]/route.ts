@@ -1,0 +1,47 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { db } from '@/db';
+import { cravings, users } from '@/db/schema';
+import { eq, desc } from 'drizzle-orm';
+
+export async function GET(request: NextRequest, { params }: { params: { userId: string } }) {
+  try {
+    const { userId } = params;
+    
+    // Validate userId is valid integer
+    if (!userId || isNaN(parseInt(userId))) {
+      return NextResponse.json({ 
+        error: "Valid user ID is required",
+        code: "INVALID_USER_ID" 
+      }, { status: 400 });
+    }
+
+    const userIdInt = parseInt(userId);
+
+    // Check if user exists
+    const user = await db.select()
+      .from(users)
+      .where(eq(users.id, userIdInt))
+      .limit(1);
+
+    if (user.length === 0) {
+      return NextResponse.json({ 
+        error: 'User not found',
+        code: "USER_NOT_FOUND" 
+      }, { status: 404 });
+    }
+
+    // Get all cravings for the user, ordered by loggedAt descending
+    const userCravings = await db.select()
+      .from(cravings)
+      .where(eq(cravings.userId, userIdInt))
+      .orderBy(desc(cravings.loggedAt));
+
+    return NextResponse.json(userCravings);
+
+  } catch (error) {
+    console.error('GET error:', error);
+    return NextResponse.json({ 
+      error: 'Internal server error: ' + error 
+    }, { status: 500 });
+  }
+}

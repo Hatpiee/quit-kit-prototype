@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -22,64 +22,183 @@ import {
   Coffee,
   Brain,
   Shield,
-  Plus
+  Plus,
+  Loader2
 } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
+
+interface UserData {
+  id: number;
+  name: string;
+  email: string;
+  daysQuit: number;
+  currentStreak: number;
+  longestStreak: number;
+  moneySaved: number;
+  cigarettesAvoided: number;
+  healthScore: number;
+  coinsEarned: number;
+  badges?: Array<{
+    id: number;
+    badgeId: number;
+    name: string;
+    icon: string;
+    description: string;
+    unlockCriteria: string;
+    unlockedAt: string;
+  }>;
+  challenges?: Array<{
+    id: number;
+    challengeId: number;
+    name: string;
+    description: string;
+    progress: number;
+    total: number;
+    reward: number;
+    completed: number;
+  }>;
+  healthMetrics?: {
+    lungCapacity: number;
+    coReduction: number;
+    circulation: number;
+    tasteSmell: number;
+  } | null;
+  cravingsCount?: number;
+}
+
+interface QuitPlanMilestone {
+  id: number;
+  weekNumber: number;
+  title: string;
+  description: string;
+  status: string;
+  progressPercentage: number;
+}
+
+interface BadgeData {
+  id: number;
+  name: string;
+  icon: string;
+  description: string;
+  unlockCriteria: string;
+}
 
 export default function DashboardPage() {
-  const [cravingCount, setCravingCount] = useState(3);
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [allBadges, setAllBadges] = useState<BadgeData[]>([]);
+  const [quitPlan, setQuitPlan] = useState<QuitPlanMilestone[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoggingCraving, setIsLoggingCraving] = useState(false);
+  const userId = 1; // Hardcoded for Rahul
 
-  // Mock data
-  const userData = {
-    daysQuit: 21,
-    streak: 21,
-    moneySaved: 3150, // in rupees
-    cigarettesAvoided: 210,
-    longestStreak: 21,
-    coinsEarned: 420,
-    healthScore: 78,
+  // Fetch all dashboard data
+  const fetchDashboardData = async () => {
+    try {
+      setIsLoading(true);
+      
+      // Fetch user data with all related information
+      const userRes = await fetch(`/api/users/${userId}`);
+      if (!userRes.ok) throw new Error('Failed to fetch user data');
+      const user = await userRes.json();
+      
+      // Fetch all badges
+      const badgesRes = await fetch('/api/badges?limit=100');
+      if (!badgesRes.ok) throw new Error('Failed to fetch badges');
+      const badges = await badgesRes.json();
+      
+      // Fetch quit plan
+      const quitPlanRes = await fetch(`/api/quit-plan/${userId}`);
+      if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
+      const plan = await quitPlanRes.json();
+      
+      setUserData(user);
+      setAllBadges(badges);
+      setQuitPlan(plan);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const badges = [
-    { id: 1, name: "First Day", icon: "🎯", unlocked: true },
-    { id: 2, name: "Week Warrior", icon: "⚡", unlocked: true },
-    { id: 3, name: "Money Saver", icon: "💰", unlocked: true },
-    { id: 4, name: "21 Day Hero", icon: "🏆", unlocked: true },
-    { id: 5, name: "30 Days Strong", icon: "💪", unlocked: false },
-    { id: 6, name: "100 Days Legend", icon: "👑", unlocked: false },
-  ];
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
 
-  const challenges = [
-    { 
-      id: 1, 
-      name: "Morning Champion", 
-      description: "Complete 7 craving-free mornings", 
-      progress: 5, 
-      total: 7,
-      reward: 50 
-    },
-    { 
-      id: 2, 
-      name: "Social Butterfly", 
-      description: "Join 3 community discussions", 
-      progress: 1, 
-      total: 3,
-      reward: 30 
-    },
-    { 
-      id: 3, 
-      name: "Kit Master", 
-      description: "Use all kit tools this week", 
-      progress: 3, 
-      total: 5,
-      reward: 75 
-    },
-  ];
-
-  const handleCravingLog = () => {
-    setCravingCount(cravingCount + 1);
-    // In real app, this would save to database
+  const handleCravingLog = async () => {
+    try {
+      setIsLoggingCraving(true);
+      
+      const response = await fetch('/api/cravings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          intensity: Math.floor(Math.random() * 5) + 5, // Random intensity 5-10
+          notes: 'Logged from dashboard'
+        })
+      });
+      
+      if (!response.ok) throw new Error('Failed to log craving');
+      
+      toast.success('Craving logged successfully! 💪');
+      
+      // Refresh user data to update craving count
+      await fetchDashboardData();
+    } catch (error) {
+      console.error('Error logging craving:', error);
+      toast.error('Failed to log craving');
+    } finally {
+      setIsLoggingCraving(false);
+    }
   };
+
+  // Merge user badges with all badges to show locked/unlocked status
+  const badgesWithStatus = allBadges.map(badge => {
+    const userBadge = userData?.badges?.find(ub => ub.badgeId === badge.id);
+    return {
+      ...badge,
+      unlocked: !!userBadge,
+      unlockedAt: userBadge?.unlockedAt
+    };
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-muted/30">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-muted-foreground">Loading your dashboard...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!userData) {
+    return (
+      <div className="min-h-screen flex flex-col bg-muted/30">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <Card className="max-w-md">
+            <CardHeader>
+              <CardTitle>Error Loading Dashboard</CardTitle>
+              <CardDescription>Unable to load your dashboard data</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={fetchDashboardData}>Retry</Button>
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
@@ -90,14 +209,23 @@ export default function DashboardPage() {
           {/* Welcome Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold">Welcome back, Rahul! 👋</h1>
+              <h1 className="text-3xl md:text-4xl font-bold">Welcome back, {userData.name}! 👋</h1>
               <p className="text-muted-foreground mt-2">
                 You're doing amazing! Keep up the great work.
               </p>
             </div>
             <div className="flex gap-3">
-              <Button onClick={handleCravingLog} variant="destructive" className="gap-2">
-                <Plus className="h-4 w-4" />
+              <Button 
+                onClick={handleCravingLog} 
+                disabled={isLoggingCraving}
+                variant="destructive" 
+                className="gap-2"
+              >
+                {isLoggingCraving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Plus className="h-4 w-4" />
+                )}
                 Log Craving
               </Button>
               <Button asChild variant="outline" className="gap-2">
@@ -137,7 +265,7 @@ export default function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-orange-500">{userData.streak} 🔥</div>
+                <div className="text-3xl font-bold text-orange-500">{userData.currentStreak} 🔥</div>
                 <p className="text-xs text-muted-foreground mt-1">
                   Longest: {userData.longestStreak} days
                 </p>
@@ -198,34 +326,40 @@ export default function DashboardPage() {
                     <CardDescription>Your body is healing!</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span>Lung Capacity</span>
-                        <span className="font-bold text-primary">+15%</span>
-                      </div>
-                      <Progress value={15} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span>CO Reduction</span>
-                        <span className="font-bold text-primary">+42%</span>
-                      </div>
-                      <Progress value={42} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span>Circulation</span>
-                        <span className="font-bold text-primary">+28%</span>
-                      </div>
-                      <Progress value={28} className="h-2" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-sm mb-2">
-                        <span>Taste & Smell</span>
-                        <span className="font-bold text-primary">+65%</span>
-                      </div>
-                      <Progress value={65} className="h-2" />
-                    </div>
+                    {userData.healthMetrics ? (
+                      <>
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Lung Capacity</span>
+                            <span className="font-bold text-primary">+{userData.healthMetrics.lungCapacity}%</span>
+                          </div>
+                          <Progress value={userData.healthMetrics.lungCapacity} className="h-2" />
+                        </div>
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>CO Reduction</span>
+                            <span className="font-bold text-primary">+{userData.healthMetrics.coReduction}%</span>
+                          </div>
+                          <Progress value={userData.healthMetrics.coReduction} className="h-2" />
+                        </div>
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Circulation</span>
+                            <span className="font-bold text-primary">+{userData.healthMetrics.circulation}%</span>
+                          </div>
+                          <Progress value={userData.healthMetrics.circulation} className="h-2" />
+                        </div>
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Taste & Smell</span>
+                            <span className="font-bold text-primary">+{userData.healthMetrics.tasteSmell}%</span>
+                          </div>
+                          <Progress value={userData.healthMetrics.tasteSmell} className="h-2" />
+                        </div>
+                      </>
+                    ) : (
+                      <p className="text-muted-foreground">No health metrics available</p>
+                    )}
                   </CardContent>
                 </Card>
 
@@ -240,43 +374,32 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm">
-                          ✓
+                      {quitPlan.map((milestone) => (
+                        <div key={milestone.id} className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${
+                            milestone.status === 'completed' 
+                              ? 'bg-primary text-primary-foreground' 
+                              : milestone.status === 'in_progress'
+                              ? 'bg-primary text-primary-foreground font-bold'
+                              : 'border-2 border-muted text-muted-foreground'
+                          }`}>
+                            {milestone.status === 'completed' ? '✓' : milestone.weekNumber}
+                          </div>
+                          <div className="flex-1">
+                            <p className={`font-medium ${milestone.status === 'locked' ? 'text-muted-foreground' : ''}`}>
+                              Week {milestone.weekNumber}: {milestone.title}
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {milestone.status === 'completed' ? 'Completed' : 
+                               milestone.status === 'in_progress' ? `In Progress - ${milestone.progressPercentage}%` :
+                               'Locked'}
+                            </p>
+                            {milestone.status === 'in_progress' && (
+                              <Progress value={milestone.progressPercentage} className="mt-1 h-2" />
+                            )}
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <p className="font-medium">Week 1: Breaking the habit</p>
-                          <p className="text-sm text-muted-foreground">Completed</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm">
-                          ✓
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium">Week 2: Managing cravings</p>
-                          <p className="text-sm text-muted-foreground">Completed</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-                          3
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium">Week 3: Building new habits</p>
-                          <p className="text-sm text-muted-foreground">In Progress - 71%</p>
-                          <Progress value={71} className="mt-1 h-2" />
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full border-2 border-muted flex items-center justify-center text-sm text-muted-foreground">
-                          4
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-muted-foreground">Week 4: Staying strong</p>
-                          <p className="text-sm text-muted-foreground">Locked</p>
-                        </div>
-                      </div>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>
@@ -291,10 +414,13 @@ export default function DashboardPage() {
                 <CardContent>
                   <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
                     <div>
-                      <p className="font-bold text-2xl">{cravingCount} cravings today</p>
-                      <p className="text-sm text-muted-foreground">Average: 4-6 per day at this stage</p>
+                      <p className="font-bold text-2xl">{userData.cravingsCount || 0} cravings total</p>
+                      <p className="text-sm text-muted-foreground">You're managing them well!</p>
                     </div>
-                    <Button onClick={handleCravingLog} variant="outline">
+                    <Button onClick={handleCravingLog} disabled={isLoggingCraving} variant="outline">
+                      {isLoggingCraving ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : null}
                       Log Another
                     </Button>
                   </div>
@@ -311,12 +437,12 @@ export default function DashboardPage() {
                     Achievement Badges
                   </CardTitle>
                   <CardDescription>
-                    You've unlocked {badges.filter(b => b.unlocked).length} of {badges.length} badges
+                    You've unlocked {badgesWithStatus.filter(b => b.unlocked).length} of {badgesWithStatus.length} badges
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                    {badges.map((badge) => (
+                    {badgesWithStatus.map((badge) => (
                       <div
                         key={badge.id}
                         className={`flex flex-col items-center p-4 rounded-lg border-2 transition-all ${
@@ -372,35 +498,39 @@ export default function DashboardPage() {
                   <CardDescription>Complete challenges to earn coins</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {challenges.map((challenge) => (
-                    <div
-                      key={challenge.id}
-                      className="p-4 border rounded-lg space-y-3 hover:border-primary transition-colors"
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-bold">{challenge.name}</h4>
-                          <p className="text-sm text-muted-foreground">{challenge.description}</p>
+                  {userData.challenges && userData.challenges.length > 0 ? (
+                    userData.challenges.map((challenge) => (
+                      <div
+                        key={challenge.id}
+                        className="p-4 border rounded-lg space-y-3 hover:border-primary transition-colors"
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-bold">{challenge.name}</h4>
+                            <p className="text-sm text-muted-foreground">{challenge.description}</p>
+                          </div>
+                          <Badge className="flex items-center gap-1">
+                            <Zap className="h-3 w-3" />
+                            +{challenge.reward} coins
+                          </Badge>
                         </div>
-                        <Badge className="flex items-center gap-1">
-                          <Zap className="h-3 w-3" />
-                          +{challenge.reward} coins
-                        </Badge>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-sm mb-2">
-                          <span>Progress</span>
-                          <span className="font-bold">
-                            {challenge.progress}/{challenge.total}
-                          </span>
+                        <div>
+                          <div className="flex justify-between text-sm mb-2">
+                            <span>Progress</span>
+                            <span className="font-bold">
+                              {challenge.progress}/{challenge.total}
+                            </span>
+                          </div>
+                          <Progress 
+                            value={(challenge.progress / challenge.total) * 100} 
+                            className="h-3"
+                          />
                         </div>
-                        <Progress 
-                          value={(challenge.progress / challenge.total) * 100} 
-                          className="h-3"
-                        />
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  ) : (
+                    <p className="text-muted-foreground">No active challenges</p>
+                  )}
                 </CardContent>
               </Card>
 
