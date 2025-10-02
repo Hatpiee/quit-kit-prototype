@@ -119,8 +119,8 @@ export default function DashboardPage() {
       if (!badgesRes.ok) throw new Error('Failed to fetch badges');
       const badges = await badgesRes.json();
       
-      // Fetch quit plan
-      const quitPlanRes = await fetch(`/api/quit-plan/1`);
+      // Fetch quit plan - now using query parameter
+      const quitPlanRes = await fetch(`/api/quit-plan?userId=1`);
       if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
       const plan = await quitPlanRes.json();
       
