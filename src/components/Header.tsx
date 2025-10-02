@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Cigarette, Menu, X, User, LogOut } from "lucide-react";
+import { Heart, Menu, User, LogOut, X } from "lucide-react";
 import { useState } from "react";
-import { authClient, useSession } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +12,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { authClient, useSession } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -22,23 +22,12 @@ export default function Header() {
   const router = useRouter();
 
   const handleSignOut = async () => {
-    const token = localStorage.getItem("bearer_token");
-
-    const { error } = await authClient.signOut({
-      fetchOptions: {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    });
-
+    const { error } = await authClient.signOut();
     if (error?.code) {
-      toast.error("Failed to sign out");
+      toast.error(error.code);
     } else {
-      localStorage.removeItem("bearer_token");
       refetch();
       router.push("/");
-      toast.success("Signed out successfully");
     }
   };
 
@@ -47,7 +36,7 @@ export default function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         <Link href="/" className="flex items-center space-x-2">
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary">
-            <Cigarette className="h-6 w-6 text-primary-foreground rotate-45" />
+            <Heart className="h-6 w-6 text-primary-foreground" />
           </div>
           <span className="text-xl font-bold">Smart Quit Kit</span>
         </Link>

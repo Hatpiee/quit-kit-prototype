@@ -108,32 +108,19 @@ export default function DashboardPage() {
 
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("bearer_token");
       
       // Fetch user data with all related information
-      const userRes = await fetch(`/api/users/1`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const userRes = await fetch(`/api/users/1`);
       if (!userRes.ok) throw new Error('Failed to fetch user data');
       const user = await userRes.json();
       
       // Fetch all badges
-      const badgesRes = await fetch('/api/badges?limit=100', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const badgesRes = await fetch('/api/badges?limit=100');
       if (!badgesRes.ok) throw new Error('Failed to fetch badges');
       const badges = await badgesRes.json();
       
       // Fetch quit plan
-      const quitPlanRes = await fetch(`/api/quit-plan/1`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const quitPlanRes = await fetch(`/api/quit-plan/1`);
       if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
       const plan = await quitPlanRes.json();
       
@@ -157,13 +144,11 @@ export default function DashboardPage() {
   const handleCravingLog = async () => {
     try {
       setIsLoggingCraving(true);
-      const token = localStorage.getItem("bearer_token");
       
       const response = await fetch('/api/cravings', {
         method: 'POST',
         headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          'Content-Type': 'application/json'
         },
         body: JSON.stringify({
           userId: 1,

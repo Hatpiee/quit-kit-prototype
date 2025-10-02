@@ -32,8 +32,7 @@ export default function LoginPage() {
       const { data, error } = await authClient.signIn.email({
         email: formData.email,
         password: formData.password,
-        rememberMe: formData.rememberMe,
-        callbackURL: "/dashboard"
+        rememberMe: formData.rememberMe
       });
 
       if (error?.code) {
@@ -43,7 +42,11 @@ export default function LoginPage() {
       }
 
       toast.success("Welcome back! 🎉");
-      router.push("/dashboard");
+      
+      // Small delay to ensure session is set
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 100);
     } catch (error) {
       console.error("Login error:", error);
       toast.error("An error occurred during login");
