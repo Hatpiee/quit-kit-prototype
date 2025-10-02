@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { authClient, useSession } from "@/lib/auth-client";
 
 interface UserData {
   id: number;
@@ -90,25 +92,48 @@ export default function DashboardPage() {
   const [quitPlan, setQuitPlan] = useState<QuitPlanMilestone[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingCraving, setIsLoggingCraving] = useState(false);
-  const userId = 1; // Hardcoded for Rahul
+  const { data: session, isPending } = useSession();
+  const router = useRouter();
+
+  // Redirect if not authenticated
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.push("/login");
+    }
+  }, [session, isPending, router]);
 
   // Fetch all dashboard data
   const fetchDashboardData = async () => {
+    if (!session?.user) return;
+
     try {
       setIsLoading(true);
+      const token = localStorage.getItem("bearer_token");
       
       // Fetch user data with all related information
-      const userRes = await fetch(`/api/users/${userId}`);
+      const userRes = await fetch(`/api/users/1`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (!userRes.ok) throw new Error('Failed to fetch user data');
       const user = await userRes.json();
       
       // Fetch all badges
-      const badgesRes = await fetch('/api/badges?limit=100');
+      const badgesRes = await fetch('/api/badges?limit=100', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (!badgesRes.ok) throw new Error('Failed to fetch badges');
       const badges = await badgesRes.json();
       
       // Fetch quit plan
-      const quitPlanRes = await fetch(`/api/quit-plan/${userId}`);
+      const quitPlanRes = await fetch(`/api/quit-plan/1`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
       const plan = await quitPlanRes.json();
       
@@ -124,19 +149,25 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    if (session?.user) {
+      fetchDashboardData();
+    }
+  }, [session]);
 
   const handleCravingLog = async () => {
     try {
       setIsLoggingCraving(true);
+      const token = localStorage.getItem("bearer_token");
       
       const response = await fetch('/api/cravings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
-          userId,
-          intensity: Math.floor(Math.random() * 5) + 5, // Random intensity 5-10
+          userId: 1,
+          intensity: Math.floor(Math.random() * 5) + 5,
           notes: 'Logged from dashboard'
         })
       });
@@ -144,8 +175,6 @@ export default function DashboardPage() {
       if (!response.ok) throw new Error('Failed to log craving');
       
       toast.success('Craving logged successfully! 💪');
-      
-      // Refresh user data to update craving count
       await fetchDashboardData();
     } catch (error) {
       console.error('Error logging craving:', error);
@@ -165,7 +194,7 @@ export default function DashboardPage() {
     };
   });
 
-  if (isLoading) {
+  if (isPending || isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-muted/30">
         <Header />
@@ -178,6 +207,10 @@ export default function DashboardPage() {
         <Footer />
       </div>
     );
+  }
+
+  if (!session?.user) {
+    return null;
   }
 
   if (!userData) {
@@ -209,7 +242,7 @@ export default function DashboardPage() {
           {/* Welcome Section */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold">Welcome back, {userData.name}! 👋</h1>
+              <h1 className="text-3xl md:text-4xl font-bold">Welcome back, {session.user.name}! 👋</h1>
               <p className="text-muted-foreground mt-2">
                 You're doing amazing! Keep up the great work.
               </p>
