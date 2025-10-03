@@ -22,6 +22,7 @@ import {
   Gift,
   ArrowRight
 } from "lucide-react";
+import Image from "next/image";
 
 interface IconComponent {
   className?: string;
@@ -103,70 +104,42 @@ StepCard.displayName = "StepCard";
 
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen">
       <Header />
       
-      <main className="flex-1">
+      <main>
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-accent/10 py-20 md:py-32">
+        <section className="relative overflow-hidden py-20 md:py-32 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="container mx-auto px-4">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-8">
                 <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
-                  100M+ Smokers in India Want to Quit
+                  Over 1 Billion Smokers Worldwide
                 </Badge>
                 <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-                  Your Last Cigarette Starts Here
+                  Quit Smoking with Quit-Kit
                 </h1>
                 <p className="text-xl text-muted-foreground">
-                  India's first subscription-based smoking cessation platform combining physical quit kits, gamified tracking, and expert support to make quitting effective and engaging.
+                  Combining smart technology with proven quit tools. Track progress, stay motivated, and get real support on your journey to freedom.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button size="lg" asChild className="text-lg">
-                    <Link href="/plans" prefetch={true}>
-                      Get Your Quit Kit <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
+                    <Link href="/register" prefetch={true}>Start Free Today</Link>
                   </Button>
-                  <Button size="lg" variant="outline" asChild>
-                    <Link href="/dashboard" prefetch={true}>Try Free App</Link>
+                  <Button size="lg" variant="outline" asChild className="text-lg">
+                    <Link href="/plans" prefetch={true}>View Plans</Link>
                   </Button>
-                </div>
-                <div className="flex items-center gap-8 text-sm">
-                  <div>
-                    <p className="text-2xl font-bold text-primary">₹999</p>
-                    <p className="text-muted-foreground">Starter Kit/month</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-primary">70%+</p>
-                    <p className="text-muted-foreground">Success Rate</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-primary">10K+</p>
-                    <p className="text-muted-foreground">Users Quit</p>
-                  </div>
                 </div>
               </div>
-              
               <div className="relative">
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl border-8 border-primary/20">
-                  <img 
-                    src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=800&h=600&fit=crop" 
-                    alt="Smart Quit Kit products"
-                    className="w-full h-auto"
-                    loading="eager"
-                  />
-                </div>
-                <div className="absolute -bottom-6 -right-6 bg-card border-4 border-background rounded-xl p-4 shadow-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                      <Trophy className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <p className="font-bold">21-Day Streak!</p>
-                      <p className="text-sm text-muted-foreground">Keep going!</p>
-                    </div>
-                  </div>
-                </div>
+                <Image
+                  src="/quit-kit-hero.jpg"
+                  alt="Quit-Kit products"
+                  width={600}
+                  height={600}
+                  className="rounded-2xl shadow-2xl"
+                  priority
+                />
               </div>
             </div>
           </div>
@@ -275,9 +248,15 @@ export default function Home() {
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="text-center space-y-6 mb-16">
+              <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
+                Simple Process
+              </Badge>
               <h2 className="text-3xl md:text-5xl font-bold">
-                How Smart Quit Kit Works
+                How Quit-Kit Works
               </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Your personalized path to becoming smoke-free
+              </p>
             </div>
 
             <div className="grid md:grid-cols-4 gap-8">

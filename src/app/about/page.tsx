@@ -21,6 +21,7 @@ import {
   HelpCircle,
   AlertCircle
 } from "lucide-react";
+import Link from "next/link";
 
 interface IconComponent {
   className?: string;
@@ -97,20 +98,41 @@ export default function AboutPage() {
       <Header />
       
       <main className="flex-1">
-        {/* Mission Section */}
+        {/* Hero Section */}
         <section className="py-20 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="container mx-auto px-4 text-center space-y-6">
+            <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
+              About Us
+            </Badge>
+            <h1 className="text-4xl md:text-6xl font-bold">
+              Empowering Your Journey to Freedom
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+              Quit-Kit is India's first comprehensive smoking cessation platform that combines physical tools with smart digital tracking and community support.
+            </p>
+          </div>
+        </section>
+
+        {/* Mission Section */}
+        <section className="py-20">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center space-y-6">
-              <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
-                Our Mission
-              </Badge>
-              <h1 className="text-4xl md:text-6xl font-bold">
-                Making Quitting Smoking Easy, Engaging, and Effective
-              </h1>
-              <p className="text-xl text-muted-foreground">
-                We're on a mission to help 10 million Indians quit smoking by combining physical products, 
-                digital innovation, and human support.
-              </p>
+            <div className="max-w-4xl mx-auto">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-3xl">Our Mission</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6 text-lg text-muted-foreground">
+                  <p>
+                    At Quit-Kit, we believe that quitting smoking shouldn't be a lonely, impossible battle. Our mission is to make evidence-based cessation tools accessible to every Indian smoker through an integrated platform that addresses both physical and psychological addiction.
+                  </p>
+                  <p>
+                    We combine the best of behavioral science, gamification, peer support, and physical aids—all backed by expert coaching—to help you quit for good.
+                  </p>
+                  <p>
+                    With over 100 million smokers in India and smoking-related diseases claiming countless lives annually, we're committed to being part of the solution. Quit-Kit isn't just an app or a box of products—it's a complete ecosystem designed to support you every step of the way.
+                  </p>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </section>
@@ -202,6 +224,20 @@ export default function AboutPage() {
               <ImpactStatCard value="7,000+" label="Successfully Quit" />
               <ImpactStatCard value="₹10 Cr" label="Money Saved" />
               <ImpactStatCard value="50+" label="Corporate Partners" />
+            </div>
+          </div>
+        </section>
+
+        {/* Team Section */}
+        <section className="py-20">
+          <div className="container mx-auto px-4">
+            <div className="text-center space-y-6 mb-16">
+              <h2 className="text-3xl md:text-5xl font-bold">
+                Our Team
+              </h2>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Quit-Kit is built by a passionate team of health professionals, behavioral psychologists, and technology experts committed to helping you succeed.
+              </p>
             </div>
           </div>
         </section>
@@ -448,6 +484,26 @@ export default function AboutPage() {
                   </CardContent>
                 </Card>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CTA Section */}
+        <section className="py-20 bg-primary text-primary-foreground">
+          <div className="container mx-auto px-4 text-center space-y-8">
+            <h2 className="text-3xl md:text-5xl font-bold">
+              Ready to Start Your Journey?
+            </h2>
+            <p className="text-xl opacity-90 max-w-2xl mx-auto">
+              Join thousands of Indians who chose Quit-Kit to quit smoking for good.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" variant="secondary" asChild className="text-lg">
+                <Link href="/register" prefetch={true}>Get Started Free</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="text-lg border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
+                <Link href="/plans" prefetch={true}>View Plans</Link>
+              </Button>
             </div>
           </div>
         </section>

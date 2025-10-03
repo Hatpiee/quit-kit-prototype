@@ -226,146 +226,146 @@ export default function RewardsPage() {
   ], []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/30">
+    <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main className="flex-1 py-8">
-        <div className="container mx-auto px-4 space-y-8">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold">Rewards Marketplace</h1>
-              <p className="text-muted-foreground mt-2">
-                Redeem your coins for wellness rewards
-              </p>
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="py-20 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="container mx-auto px-4 text-center space-y-6">
+            <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
+              Rewards Marketplace
+            </Badge>
+            <h1 className="text-4xl md:text-6xl font-bold">
+              Turn Your Progress into Rewards
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Earn coins by staying smoke-free and redeem them for exclusive wellness products, gym memberships, and more.
+            </p>
+            <div className="flex items-center justify-center gap-6 pt-4">
+              <div className="text-center">
+                <div className="text-4xl font-bold text-primary">{userCoins}</div>
+                <div className="text-sm text-muted-foreground">Your Coins</div>
+              </div>
             </div>
           </div>
+        </section>
 
-          {/* Coins Balance Card */}
-          <Card className="border-2 border-amber-500/20 bg-gradient-to-br from-amber-500/10 to-orange-500/10">
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-amber-500/20 flex items-center justify-center">
-                    <Zap className="h-8 w-8 text-amber-500" />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Your Balance</p>
-                    <p className="text-4xl font-bold text-amber-500">{userCoins}</p>
-                    <p className="text-sm text-muted-foreground">Smart Quit Coins</p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div className="p-4 bg-card rounded-lg">
-                    <p className="text-muted-foreground">Earned This Month</p>
-                    <p className="text-2xl font-bold text-primary">+120</p>
-                  </div>
-                  <div className="p-4 bg-card rounded-lg">
-                    <p className="text-muted-foreground">Total Earned</p>
-                    <p className="text-2xl font-bold text-primary">750</p>
-                  </div>
-                </div>
+        {/* How to Earn */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Gift className="h-5 w-5 text-primary" />
+              How to Earn Coins
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid md:grid-cols-4 gap-4">
+              <div className="text-center p-4 bg-muted rounded-lg">
+                <p className="text-3xl font-bold text-primary">+10</p>
+                <p className="text-sm text-muted-foreground mt-2">Daily Login</p>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* How to Earn */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Gift className="h-5 w-5 text-primary" />
-                How to Earn Coins
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid md:grid-cols-4 gap-4">
-                <div className="text-center p-4 bg-muted rounded-lg">
-                  <p className="text-3xl font-bold text-primary">+10</p>
-                  <p className="text-sm text-muted-foreground mt-2">Daily Login</p>
-                </div>
-                <div className="text-center p-4 bg-muted rounded-lg">
-                  <p className="text-3xl font-bold text-primary">+50</p>
-                  <p className="text-sm text-muted-foreground mt-2">Complete Challenge</p>
-                </div>
-                <div className="text-center p-4 bg-muted rounded-lg">
-                  <p className="text-3xl font-bold text-primary">+20</p>
-                  <p className="text-sm text-muted-foreground mt-2">7-Day Streak</p>
-                </div>
-                <div className="text-center p-4 bg-muted rounded-lg">
-                  <p className="text-3xl font-bold text-primary">+100</p>
-                  <p className="text-sm text-muted-foreground mt-2">Unlock Badge</p>
-                </div>
+              <div className="text-center p-4 bg-muted rounded-lg">
+                <p className="text-3xl font-bold text-primary">+50</p>
+                <p className="text-sm text-muted-foreground mt-2">Complete Challenge</p>
               </div>
-            </CardContent>
-          </Card>
+              <div className="text-center p-4 bg-muted rounded-lg">
+                <p className="text-3xl font-bold text-primary">+20</p>
+                <p className="text-sm text-muted-foreground mt-2">7-Day Streak</p>
+              </div>
+              <div className="text-center p-4 bg-muted rounded-lg">
+                <p className="text-3xl font-bold text-primary">+100</p>
+                <p className="text-sm text-muted-foreground mt-2">Unlock Badge</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Rewards Grid */}
-          <Tabs defaultValue="All" className="space-y-6">
-            <TabsList className="flex-wrap h-auto gap-2">
-              {categories.map((cat) => (
-                <TabsTrigger key={cat} value={cat}>
-                  {cat}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-
-            {categories.map((category) => (
-              <TabsContent key={category} value={category} className="space-y-6">
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {rewards
-                    .filter((reward) => category === "All" || reward.category === category)
-                    .map((reward) => (
-                      <RewardCard key={reward.id} reward={reward} userCoins={userCoins} />
-                    ))}
-                </div>
-              </TabsContent>
+        {/* Available Rewards */}
+        <Tabs defaultValue="All" className="space-y-6">
+          <TabsList className="flex-wrap h-auto gap-2">
+            {categories.map((cat) => (
+              <TabsTrigger key={cat} value={cat}>
+                {cat}
+              </TabsTrigger>
             ))}
-          </Tabs>
+          </TabsList>
 
-          {/* Recent Redemptions */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-primary" />
-                Your Recent Redemptions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {recentRedemptions.length > 0 ? (
-                <div className="space-y-3">
-                  {recentRedemptions.map((redemption, i) => (
-                    <RedemptionCard key={i} redemption={redemption} />
+          {categories.map((category) => (
+            <TabsContent key={category} value={category} className="space-y-6">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {rewards
+                  .filter((reward) => category === "All" || reward.category === category)
+                  .map((reward) => (
+                    <RewardCard key={reward.id} reward={reward} userCoins={userCoins} />
                   ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Gift className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                  <p>No redemptions yet. Start earning coins and redeem rewards!</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
 
-          {/* Partner Section */}
-          <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
-            <CardHeader>
-              <CardTitle>Partner Brands</CardTitle>
-              <CardDescription>
-                We partner with India's leading wellness brands to bring you exclusive discounts
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {["CureFit", "Organic India", "The Yoga Institute", "FreshMenu", "Amazon", "Mi", "Fitbit", "Calm"].map((brand) => (
-                  <div key={brand} className="flex items-center justify-center p-4 bg-card rounded-lg border hover:border-primary transition-colors">
-                    <span className="font-semibold text-muted-foreground">{brand}</span>
-                  </div>
+        {/* CTA Section */}
+        <section className="py-20 bg-primary text-primary-foreground">
+          <div className="container mx-auto px-4 text-center space-y-8">
+            <h2 className="text-3xl md:text-5xl font-bold">
+              Start Earning Rewards Today
+            </h2>
+            <p className="text-xl opacity-90 max-w-2xl mx-auto">
+              Every day smoke-free brings you closer to amazing rewards. Join Quit-Kit now!
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" variant="secondary" asChild className="text-lg">
+                <Link href="/register" prefetch={true}>Get Started Free</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="text-lg border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
+                <Link href="/dashboard" prefetch={true}>Go to Dashboard</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Recent Redemptions */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <ShoppingBag className="h-5 w-5 text-primary" />
+              Your Recent Redemptions
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {recentRedemptions.length > 0 ? (
+              <div className="space-y-3">
+                {recentRedemptions.map((redemption, i) => (
+                  <RedemptionCard key={i} redemption={redemption} />
                 ))}
               </div>
-            </CardContent>
-          </Card>
-        </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <Gift className="h-12 w-12 mx-auto mb-3 opacity-50" />
+                <p>No redemptions yet. Start earning coins and redeem rewards!</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Partner Section */}
+        <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
+          <CardHeader>
+            <CardTitle>Partner Brands</CardTitle>
+            <CardDescription>
+              We partner with India's leading wellness brands to bring you exclusive discounts
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {["CureFit", "Organic India", "The Yoga Institute", "FreshMenu", "Amazon", "Mi", "Fitbit", "Calm"].map((brand) => (
+                <div key={brand} className="flex items-center justify-center p-4 bg-card rounded-lg border hover:border-primary transition-colors">
+                  <span className="font-semibold text-muted-foreground">{brand}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </main>
 
       <Footer />

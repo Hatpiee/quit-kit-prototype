@@ -1,42 +1,28 @@
 import { memo } from "react";
 import Link from "next/link";
-import { Cigarette, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { Cigarette, Facebook, Twitter, Instagram, Linkedin, Heart } from "lucide-react";
 
-const Footer = memo(() => {
+const Footer = () => {
   return (
-    <footer className="border-t bg-muted/30">
+    <footer className="bg-card border-t">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
+          {/* Brand Column */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center space-x-2" prefetch={true}>
               <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary">
-                <Cigarette className="h-6 w-6 text-primary-foreground rotate-45" />
+                <Heart className="h-6 w-6 text-primary-foreground" />
               </div>
-              <span className="text-lg font-bold">Smart Quit Kit</span>
+              <span className="text-xl font-bold">Quit-Kit</span>
             </Link>
             <p className="text-sm text-muted-foreground">
-              Quit Smarter. Live Better.
+              Your journey to a smoke-free life starts here.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
-                <Linkedin className="h-5 w-5" />
-              </a>
-            </div>
           </div>
 
-          {/* Product */}
+          {/* Quick Links Column */}
           <div>
-            <h4 className="font-semibold mb-4">Product</h4>
+            <h4 className="font-semibold mb-4">Quick Links</h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/plans" className="text-muted-foreground hover:text-primary transition-colors" prefetch={true}>
@@ -61,7 +47,7 @@ const Footer = memo(() => {
             </ul>
           </div>
 
-          {/* Company */}
+          {/* Company Column */}
           <div>
             <h4 className="font-semibold mb-4">Company</h4>
             <ul className="space-y-2 text-sm">
@@ -88,9 +74,9 @@ const Footer = memo(() => {
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Connect Column */}
           <div>
-            <h4 className="font-semibold mb-4">Resources</h4>
+            <h4 className="font-semibold mb-4">Connect</h4>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link href="/about#faq" className="text-muted-foreground hover:text-primary transition-colors" prefetch={true}>
@@ -117,13 +103,11 @@ const Footer = memo(() => {
         </div>
 
         <div className="mt-8 pt-8 border-t text-center text-sm text-muted-foreground">
-          <p>© 2025 Smart Quit Kit. All rights reserved. | Contact: info@smartquitkit.com</p>
+          © 2025 Quit-Kit. All rights reserved. | Contact: info@quitkit.com
         </div>
       </div>
     </footer>
   );
-});
+};
 
-Footer.displayName = "Footer";
-
-export default Footer;
+export default memo(Footer);

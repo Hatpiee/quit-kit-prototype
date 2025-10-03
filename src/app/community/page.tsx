@@ -387,25 +387,26 @@ export default function CommunityPage() {
   ], []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-muted/30">
+    <div className="min-h-screen flex flex-col">
       <Header />
       
-      <main className="flex-1 py-8">
-        <div className="container mx-auto px-4 space-y-8">
-          {/* Header */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold">Community & Support</h1>
-              <p className="text-muted-foreground mt-2">
-                Connect with others on the same journey
-              </p>
-            </div>
-            <Button className="gap-2">
-              <MessageCircle className="h-4 w-4" />
-              New Post
-            </Button>
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="py-20 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="container mx-auto px-4 text-center space-y-6">
+            <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
+              Community & Support
+            </Badge>
+            <h1 className="text-4xl md:text-6xl font-bold">
+              You're Not Alone in This Journey
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Connect with others who understand. Join support groups, find accountability buddies, and get expert guidance from Quit-Kit coaches.
+            </p>
           </div>
+        </section>
 
+        <div className="container mx-auto px-4 space-y-8">
           <Tabs defaultValue="groups" className="space-y-6">
             <TabsList className="grid w-full grid-cols-4 lg:w-auto">
               <TabsTrigger value="groups">Groups</TabsTrigger>

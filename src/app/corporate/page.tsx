@@ -22,6 +22,7 @@ import {
   Heart,
   Target
 } from "lucide-react";
+import Link from "next/link";
 
 interface IconComponent {
   className?: string;
@@ -228,20 +229,20 @@ export default function CorporatePage() {
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center space-y-6">
               <Badge className="bg-primary/20 text-primary hover:bg-primary/30">
-                B2B Corporate Wellness Solution
+                Corporate Wellness
               </Badge>
               <h1 className="text-4xl md:text-6xl font-bold">
-                Help Your Employees Quit Smoking
+                Quit-Kit for Business
               </h1>
               <p className="text-xl text-muted-foreground">
-                Reduce healthcare costs, boost productivity, and show you care with Smart Quit Kit's corporate wellness program
+                Help your employees quit smoking with India's most comprehensive cessation program. Reduce healthcare costs, boost productivity, and show you care.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-                <Button size="lg" className="text-lg">
-                  Request Demo
+                <Button size="lg" asChild>
+                  <Link href="#contact" prefetch={false}>Request Demo</Link>
                 </Button>
-                <Button size="lg" variant="outline">
-                  Download Brochure
+                <Button size="lg" variant="outline" asChild>
+                  <Link href="#pricing" prefetch={false}>View Pricing</Link>
                 </Button>
               </div>
             </div>
@@ -461,8 +462,11 @@ export default function CorporatePage() {
           <div className="container mx-auto px-4">
             <div className="text-center space-y-6 mb-16">
               <h2 className="text-3xl md:text-5xl font-bold">
-                Trusted by Leading Companies
+                What Companies Say
               </h2>
+              <p className="text-xl text-muted-foreground">
+                See how Quit-Kit is transforming workplace wellness across India
+              </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">

@@ -40,7 +40,7 @@ function Header() {
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary">
             <Heart className="h-6 w-6 text-primary-foreground" />
           </div>
-          <span className="text-xl font-bold">Smart Quit Kit</span>
+          <span className="text-xl font-bold">Quit-Kit</span>
         </Link>
 
         {/* Desktop Navigation */}
