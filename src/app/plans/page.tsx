@@ -9,8 +9,23 @@ import { Badge } from "@/components/ui/badge";
 import { Check, X, Sparkles } from "lucide-react";
 import Link from "next/link";
 
+interface PlanFeature {
+  name: string;
+  included: boolean;
+}
+
+interface Plan {
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  features: PlanFeature[];
+  cta: string;
+  popular: boolean;
+}
+
 // Memoize plan card component
-const PlanCard = memo(({ plan, index }: { plan: any, index: number }) => (
+const PlanCard = memo(({ plan, index }: { plan: Plan; index: number }) => (
   <Card 
     className={`relative ${
       plan.popular 
@@ -68,7 +83,7 @@ const PlanCard = memo(({ plan, index }: { plan: any, index: number }) => (
 PlanCard.displayName = "PlanCard";
 
 // Memoize FAQ card
-const FAQCard = memo(({ question, answer }: { question: string, answer: string }) => (
+const FAQCard = memo(({ question, answer }: { question: string; answer: string }) => (
   <Card>
     <CardHeader>
       <CardTitle className="text-xl">{question}</CardTitle>

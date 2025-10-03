@@ -23,8 +23,37 @@ import {
   Target
 } from "lucide-react";
 
+interface IconComponent {
+  className?: string;
+}
+
+interface Feature {
+  icon: React.ComponentType<IconComponent>;
+  title: string;
+  description: string;
+  features: string[];
+}
+
+interface PricingPlan {
+  name: string;
+  price: string;
+  period?: string;
+  description: string;
+  features: string[];
+}
+
+interface Testimonial {
+  company: string;
+  person: string;
+  quote: string;
+}
+
 // Memoize stat card
-const StatCard = memo(({ icon: Icon, value, label }: { icon: any, value: string, label: string }) => (
+const StatCard = memo(({ icon: Icon, value, label }: { 
+  icon: React.ComponentType<IconComponent>;
+  value: string;
+  label: string;
+}) => (
   <Card className="text-center border-2 border-primary/20">
     <CardContent className="pt-6">
       <Icon className="h-12 w-12 text-primary mx-auto mb-4" />
@@ -36,7 +65,7 @@ const StatCard = memo(({ icon: Icon, value, label }: { icon: any, value: string,
 StatCard.displayName = "StatCard";
 
 // Memoize feature card
-const FeatureCard = memo(({ icon: Icon, title, description, features }: { icon: any, title: string, description: string, features: string[] }) => (
+const FeatureCard = memo(({ icon: Icon, title, description, features }: Feature) => (
   <Card>
     <CardHeader>
       <Icon className="h-12 w-12 text-primary mb-4" />
@@ -58,7 +87,7 @@ const FeatureCard = memo(({ icon: Icon, title, description, features }: { icon: 
 FeatureCard.displayName = "FeatureCard";
 
 // Memoize pricing card
-const PricingCard = memo(({ plan, popular }: { plan: any, popular: boolean }) => (
+const PricingCard = memo(({ plan, popular }: { plan: PricingPlan; popular: boolean }) => (
   <Card className={`border-2 ${popular ? 'border-primary shadow-xl scale-105' : ''}`}>
     {popular && (
       <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -91,7 +120,7 @@ const PricingCard = memo(({ plan, popular }: { plan: any, popular: boolean }) =>
 PricingCard.displayName = "PricingCard";
 
 // Memoize testimonial card
-const TestimonialCard = memo(({ company, person, quote }: { company: string, person: string, quote: string }) => (
+const TestimonialCard = memo(({ company, person, quote }: Testimonial) => (
   <Card>
     <CardContent className="pt-6">
       <div className="flex items-center gap-2 mb-4">

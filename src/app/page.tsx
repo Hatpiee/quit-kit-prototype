@@ -23,8 +23,16 @@ import {
   ArrowRight
 } from "lucide-react";
 
+interface IconComponent {
+  className?: string;
+}
+
 // Memoize feature cards to prevent re-renders
-const FeatureCard = memo(({ icon: Icon, title, description }: { icon: any, title: string, description: string }) => (
+const FeatureCard = memo(({ icon: Icon, title, description }: { 
+  icon: React.ComponentType<IconComponent>;
+  title: string;
+  description: string;
+}) => (
   <Card>
     <CardContent className="pt-6 space-y-3">
       <Icon className="h-8 w-8 text-primary" />
@@ -47,7 +55,11 @@ const StatCard = memo(({ value, label }: { value: string, label: string }) => (
 StatCard.displayName = "StatCard";
 
 // Memoize solution cards
-const SolutionCard = memo(({ icon: Icon, title, features }: { icon: any, title: string, features: string[] }) => (
+const SolutionCard = memo(({ icon: Icon, title, features }: { 
+  icon: React.ComponentType<IconComponent>;
+  title: string;
+  features: string[];
+}) => (
   <Card className="border-2 hover:border-primary transition-all">
     <CardContent className="pt-6 space-y-4">
       <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center">
@@ -68,7 +80,12 @@ const SolutionCard = memo(({ icon: Icon, title, features }: { icon: any, title: 
 SolutionCard.displayName = "SolutionCard";
 
 // Memoize step cards
-const StepCard = memo(({ step, title, desc, showLine }: { step: string, title: string, desc: string, showLine: boolean }) => (
+const StepCard = memo(({ step, title, desc, showLine }: { 
+  step: string;
+  title: string;
+  desc: string;
+  showLine: boolean;
+}) => (
   <div className="relative">
     <div className="flex flex-col items-center text-center space-y-4">
       <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">

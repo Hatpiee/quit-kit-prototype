@@ -92,8 +92,17 @@ interface BadgeData {
   unlockCriteria: string;
 }
 
+interface StatCardProps {
+  title: string;
+  value: string | number;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  gradient: string;
+  valueColor: string;
+}
+
 // Memoized stat card component
-const StatCard = memo(({ title, value, subtitle, icon: Icon, gradient, valueColor }: any) => (
+const StatCard = memo(({ title, value, subtitle, icon: Icon, gradient, valueColor }: StatCardProps) => (
   <Card className={`border-2 ${gradient}`}>
     <CardHeader className="pb-3">
       <div className="flex items-center justify-between">

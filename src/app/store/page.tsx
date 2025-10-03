@@ -25,8 +25,22 @@ interface Product {
   tags: string[];
 }
 
+interface PricingCalculation {
+  original: number;
+  final: number;
+  discount: number;
+}
+
+interface ProductCardProps {
+  product: Product;
+  cart: { [key: number]: number };
+  onAddToCart: (productId: number) => void;
+  onCheckout: (product: Product) => void;
+  calculatePrice: (basePrice: number) => PricingCalculation;
+}
+
 // Memoized product card
-const ProductCard = memo(({ product, cart, onAddToCart, onCheckout, calculatePrice }: any) => {
+const ProductCard = memo(({ product, cart, onAddToCart, onCheckout, calculatePrice }: ProductCardProps) => {
   const pricing = calculatePrice(product.price);
   const isBundle = product.category === "bundle";
   

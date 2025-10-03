@@ -22,8 +22,16 @@ import {
   AlertCircle
 } from "lucide-react";
 
+interface IconComponent {
+  className?: string;
+}
+
 // Memoize value card component
-const ValueCard = memo(({ icon: Icon, title, description }: { icon: any, title: string, description: string }) => (
+const ValueCard = memo(({ icon: Icon, title, description }: { 
+  icon: React.ComponentType<IconComponent>;
+  title: string;
+  description: string;
+}) => (
   <Card>
     <CardHeader>
       <Icon className="h-12 w-12 text-primary mb-4" />
@@ -35,7 +43,7 @@ const ValueCard = memo(({ icon: Icon, title, description }: { icon: any, title: 
 ValueCard.displayName = "ValueCard";
 
 // Memoize impact stat card
-const ImpactStatCard = memo(({ value, label }: { value: string, label: string }) => (
+const ImpactStatCard = memo(({ value, label }: { value: string; label: string }) => (
   <Card className="text-center border-2 border-primary/20">
     <CardContent className="pt-6">
       <div className="text-4xl font-bold text-primary">{value}</div>
@@ -46,7 +54,11 @@ const ImpactStatCard = memo(({ value, label }: { value: string, label: string })
 ImpactStatCard.displayName = "ImpactStatCard";
 
 // Memoize contact info card
-const ContactInfoCard = memo(({ icon: Icon, title, children }: { icon: any, title: string, children: React.ReactNode }) => (
+const ContactInfoCard = memo(({ icon: Icon, title, children }: { 
+  icon: React.ComponentType<IconComponent>;
+  title: string;
+  children: React.ReactNode;
+}) => (
   <Card>
     <CardContent className="pt-6">
       <div className="flex items-start gap-4">

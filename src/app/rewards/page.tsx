@@ -21,8 +21,30 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+interface IconComponent {
+  className?: string;
+}
+
+interface Reward {
+  id: number;
+  name: string;
+  partner: string;
+  category: string;
+  icon: React.ComponentType<IconComponent>;
+  discount: string;
+  coins: number;
+  value: string;
+  image: string;
+}
+
+interface Redemption {
+  name: string;
+  coins: number;
+  date: string;
+}
+
 // Memoized reward card component
-const RewardCard = memo(({ reward, userCoins }: any) => {
+const RewardCard = memo(({ reward, userCoins }: { reward: Reward; userCoins: number }) => {
   const Icon = reward.icon;
   const canAfford = userCoins >= reward.coins;
   
@@ -81,7 +103,7 @@ const RewardCard = memo(({ reward, userCoins }: any) => {
 RewardCard.displayName = "RewardCard";
 
 // Memoized redemption card
-const RedemptionCard = memo(({ redemption }: any) => (
+const RedemptionCard = memo(({ redemption }: { redemption: Redemption }) => (
   <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
     <div className="flex items-center gap-3">
       <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
