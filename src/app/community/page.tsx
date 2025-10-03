@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Users, 
@@ -25,8 +25,50 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+// Types
+interface Group {
+  id: number;
+  name: string;
+  members: number;
+  description: string;
+  activity: "Very Active" | "Active" | "Moderate";
+  isJoined: boolean;
+}
+
+interface Buddy {
+  id: number;
+  name: string;
+  avatar: string;
+  daysQuit: number;
+  matchScore: number;
+  interests: string[];
+  status: "Online" | "Away";
+}
+
+interface Coach {
+  id: number;
+  name: string;
+  title: string;
+  avatar: string;
+  experience: string;
+  rating: number;
+  sessions: number;
+  availability: string;
+}
+
+interface Post {
+  id: number;
+  author: string;
+  avatar: string;
+  time: string;
+  content: string;
+  likes: number;
+  comments: number;
+  group: string;
+}
+
 // Memoized group card component
-const GroupCard = memo(({ group }: any) => (
+const GroupCard = memo(({ group }: { group: Group }) => (
   <Card className="hover:border-primary transition-colors">
     <CardHeader>
       <div className="flex items-start justify-between">
@@ -67,7 +109,7 @@ const GroupCard = memo(({ group }: any) => (
 GroupCard.displayName = "GroupCard";
 
 // Memoized buddy card
-const BuddyCard = memo(({ buddy }: any) => (
+const BuddyCard = memo(({ buddy }: { buddy: Buddy }) => (
   <Card className="hover:border-primary transition-colors">
     <CardHeader>
       <div className="flex items-center gap-3">
@@ -114,7 +156,7 @@ const BuddyCard = memo(({ buddy }: any) => (
 BuddyCard.displayName = "BuddyCard";
 
 // Memoized coach card
-const CoachCard = memo(({ coach }: any) => (
+const CoachCard = memo(({ coach }: { coach: Coach }) => (
   <Card className="hover:border-primary transition-colors">
     <CardContent className="pt-6">
       <div className="flex flex-col md:flex-row gap-6">
@@ -167,7 +209,7 @@ const CoachCard = memo(({ coach }: any) => (
 CoachCard.displayName = "CoachCard";
 
 // Memoized post card
-const PostCard = memo(({ post }: any) => (
+const PostCard = memo(({ post }: { post: Post }) => (
   <Card className="hover:border-primary/50 transition-colors">
     <CardContent className="pt-6 space-y-4">
       <div className="flex items-start gap-3">
