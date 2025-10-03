@@ -15,6 +15,27 @@
       "when": 1759394363192,
       "tag": "0001_fair_falcon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1759473967359,
+      "tag": "0002_fine_violations",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1759473982822,
+      "tag": "0003_magenta_madame_web",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1759473998405,
+      "tag": "0004_flat_microbe",
+      "breakpoints": true
     }
   ]
 }

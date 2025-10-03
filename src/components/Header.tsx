@@ -15,6 +15,7 @@ import {
 import { authClient, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -49,6 +50,9 @@ export default function Header() {
           <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
             Dashboard
           </Link>
+          <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors">
+            Store
+          </Link>
           <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors">
             Community
           </Link>
@@ -63,7 +67,8 @@ export default function Header() {
           </Link>
         </nav>
 
-        <div className="hidden md:flex items-center space-x-4">
+        <div className="hidden md:flex items-center space-x-2">
+          <ThemeToggle />
           {isPending ? (
             <div className="h-9 w-24 bg-muted animate-pulse rounded-md" />
           ) : session?.user ? (
@@ -108,12 +113,15 @@ export default function Header() {
         </div>
 
         {/* Mobile Menu Button */}
-        <button
-          className="md:hidden"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            className="md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Menu */}
@@ -125,6 +133,9 @@ export default function Header() {
             </Link>
             <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
               Dashboard
+            </Link>
+            <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors">
+              Store
             </Link>
             <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors">
               Community

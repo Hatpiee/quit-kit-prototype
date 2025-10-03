@@ -19,16 +19,20 @@ import {
   TrendingUp,
   Award,
   Zap,
-  Wind,
   Coffee,
   Brain,
   Shield,
   Plus,
-  Loader2
+  Loader2,
+  Users,
+  MessageCircle
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { authClient, useSession } from "@/lib/auth-client";
+import { MoodTracker } from "@/components/dashboard/MoodTracker";
+import { CravingsHeatmap } from "@/components/dashboard/CravingsHeatmap";
+import { BreathingExercise } from "@/components/dashboard/BreathingExercise";
 
 interface UserData {
   id: number;
@@ -90,6 +94,7 @@ export default function DashboardPage() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [allBadges, setAllBadges] = useState<BadgeData[]>([]);
   const [quitPlan, setQuitPlan] = useState<QuitPlanMilestone[]>([]);
+  const [cravings, setCravings] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingCraving, setIsLoggingCraving] = useState(false);
   const { data: session, isPending } = useSession();
@@ -108,6 +113,7 @@ export default function DashboardPage() {
 
     try {
       setIsLoading(true);
+      const token = localStorage.getItem("bearer_token");
       
       // Fetch user data with all related information
       const userRes = await fetch(`/api/users/1`);
@@ -123,6 +129,15 @@ export default function DashboardPage() {
       const quitPlanRes = await fetch(`/api/quit-plan?userId=1`);
       if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
       const plan = await quitPlanRes.json();
+      
+      // Fetch cravings for heatmap
+      const cravingsRes = await fetch('/api/cravings/1', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (cravingsRes.ok) {
+        const cravingsData = await cravingsRes.json();
+        setCravings(cravingsData);
+      }
       
       setUserData(user);
       setAllBadges(badges);
@@ -323,13 +338,113 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <Tabs defaultValue="progress" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4 lg:w-auto">
+          <Tabs defaultValue="overview" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-5 lg:w-auto">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="progress">Progress</TabsTrigger>
               <TabsTrigger value="badges">Badges</TabsTrigger>
               <TabsTrigger value="challenges">Challenges</TabsTrigger>
               <TabsTrigger value="relief">Relief Tools</TabsTrigger>
             </TabsList>
+
+            {/* New Overview Tab */}
+            <TabsContent value="overview" className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Cravings Heatmap */}
+                <CravingsHeatmap cravings={cravings} />
+
+                {/* Mood Tracker */}
+                <MoodTracker onMoodLogged={fetchDashboardData} />
+              </div>
+
+              {/* Community Feed Preview */}
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="flex items-center gap-2">
+                        <Users className="h-5 w-5 text-primary" />
+                        Community Feed
+                      </CardTitle>
+                      <CardDescription>Recent updates from your quit journey community</CardDescription>
+                    </div>
+                    <Button asChild variant="outline">
+                      <Link href="/community">View All</Link>
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {[
+                      {
+                        name: "Raj Kumar",
+                        time: "2 hours ago",
+                        message: "Just completed my first week smoke-free! The cravings are getting easier to manage. 💪",
+                        likes: 12,
+                      },
+                      {
+                        name: "Priya Singh",
+                        time: "5 hours ago",
+                        message: "Had a tough moment today but the breathing exercises really helped. Thank you for the support!",
+                        likes: 8,
+                      },
+                      {
+                        name: "Amit Patel",
+                        time: "1 day ago",
+                        message: "One month milestone! Feeling healthier and saving so much money. You can do this too! 🎉",
+                        likes: 24,
+                      },
+                    ].map((post, i) => (
+                      <div key={i} className="p-4 border rounded-lg space-y-2 hover:border-primary transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="font-medium">{post.name}</p>
+                            <p className="text-xs text-muted-foreground">{post.time}</p>
+                          </div>
+                          <Button variant="ghost" size="sm" className="gap-1">
+                            <Heart className="h-4 w-4" />
+                            {post.likes}
+                          </Button>
+                        </div>
+                        <p className="text-sm">{post.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Quick Actions */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Quick Actions</CardTitle>
+                  <CardDescription>Tools to help you stay on track</CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <Button variant="outline" className="h-24 flex flex-col gap-2" onClick={handleCravingLog}>
+                    <Plus className="h-6 w-6" />
+                    <span className="text-sm">Log Craving</span>
+                  </Button>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
+                    <Link href="/rewards">
+                      <Zap className="h-6 w-6" />
+                      <span className="text-sm">Redeem Coins</span>
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
+                    <Link href="/community">
+                      <MessageCircle className="h-6 w-6" />
+                      <span className="text-sm">Join Chat</span>
+                    </Link>
+                  </Button>
+                  <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
+                    <Link href="/plans">
+                      <Trophy className="h-6 w-6" />
+                      <span className="text-sm">Upgrade Plan</span>
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             {/* Progress Tab */}
             <TabsContent value="progress" className="space-y-6">
@@ -574,34 +689,40 @@ export default function DashboardPage() {
               </Card>
             </TabsContent>
 
-            {/* Relief Tools Tab */}
+            {/* Enhanced Relief Tools Tab */}
             <TabsContent value="relief" className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Craving Relief Tools</CardTitle>
-                  <CardDescription>Use these when a craving strikes</CardDescription>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-4">
-                  <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg">
-                    <Wind className="h-8 w-8 text-primary" />
-                    <span>Breathing Exercise</span>
-                  </Button>
-                  <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg">
-                    <Brain className="h-8 w-8 text-primary" />
-                    <span>Guided Meditation</span>
-                  </Button>
-                  <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg">
-                    <Coffee className="h-8 w-8 text-primary" />
-                    <span>Distraction Tips</span>
-                  </Button>
-                  <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg" asChild>
-                    <Link href="/community">
-                      <Heart className="h-8 w-8 text-primary" />
-                      <span>Talk to Community</span>
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <div className="grid md:grid-cols-2 gap-6">
+                <BreathingExercise />
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle>More Relief Tools</CardTitle>
+                    <CardDescription>Additional resources to manage cravings</CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-2 gap-4">
+                    <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg">
+                      <Brain className="h-8 w-8 text-primary" />
+                      <span>Meditation</span>
+                    </Button>
+                    <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg">
+                      <Coffee className="h-8 w-8 text-primary" />
+                      <span>Distraction Tips</span>
+                    </Button>
+                    <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg" asChild>
+                      <Link href="/community">
+                        <Heart className="h-8 w-8 text-primary" />
+                        <span>Community</span>
+                      </Link>
+                    </Button>
+                    <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg" asChild>
+                      <Link href="/rewards">
+                        <Zap className="h-8 w-8 text-primary" />
+                        <span>Rewards</span>
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
 
               {/* Motivational Quote */}
               <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
