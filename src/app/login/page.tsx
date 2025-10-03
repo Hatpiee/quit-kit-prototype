@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useTransition, useEffect } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -23,15 +22,11 @@ export default function LoginPage() {
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    startTransition(() => {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    });
+    setFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
   const handleCheckboxChange = useCallback((checked: boolean) => {
-    startTransition(() => {
-      setFormData(prev => ({ ...prev, rememberMe: checked }));
-    });
+    setFormData(prev => ({ ...prev, rememberMe: checked }));
   }, []);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
@@ -66,8 +61,6 @@ export default function LoginPage() {
     router.prefetch("/dashboard");
   }, [router]);
 
-  const disabled = isLoading || isPending;
-
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 to-accent/10 p-4">
       <Card className="w-full max-w-md">
@@ -97,7 +90,7 @@ export default function LoginPage() {
                 placeholder="your@email.com"
                 value={formData.email}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 required
               />
             </div>
@@ -113,7 +106,7 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 autoComplete="off"
                 required
               />
@@ -124,7 +117,7 @@ export default function LoginPage() {
                 id="rememberMe"
                 checked={formData.rememberMe}
                 onCheckedChange={handleCheckboxChange}
-                disabled={disabled}
+                disabled={isLoading}
               />
               <label
                 htmlFor="rememberMe"
@@ -134,8 +127,8 @@ export default function LoginPage() {
               </label>
             </div>
 
-            <Button type="submit" className="w-full" disabled={disabled}>
-              {disabled ? (
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Signing in...

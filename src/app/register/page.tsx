@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useTransition, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import { toast } from "sonner";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -32,9 +31,7 @@ export default function RegisterPage() {
 
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    startTransition(() => {
-      setFormData(prev => ({ ...prev, [name]: value }));
-    });
+    setFormData(prev => ({ ...prev, [name]: value }));
   }, []);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
@@ -88,8 +85,6 @@ export default function RegisterPage() {
     router.prefetch("/login");
   }, [router]);
 
-  const disabled = isLoading || isPending;
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 px-4 py-12">
       <Card className="w-full max-w-md">
@@ -120,7 +115,7 @@ export default function RegisterPage() {
                 placeholder="John Doe"
                 value={formData.name}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 required
               />
             </div>
@@ -136,7 +131,7 @@ export default function RegisterPage() {
                 placeholder="your@email.com"
                 value={formData.email}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 required
               />
             </div>
@@ -152,7 +147,7 @@ export default function RegisterPage() {
                 placeholder="••••••••"
                 value={formData.password}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 autoComplete="off"
                 required
               />
@@ -181,7 +176,7 @@ export default function RegisterPage() {
                 placeholder="••••••••"
                 value={formData.confirmPassword}
                 onChange={handleChange}
-                disabled={disabled}
+                disabled={isLoading}
                 autoComplete="off"
                 required
               />
@@ -199,8 +194,8 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <Button type="submit" className="w-full" disabled={disabled}>
-              {disabled ? (
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Creating account...
