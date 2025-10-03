@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Heart, Menu, User, LogOut, X } from "lucide-react";
-import { useState } from "react";
+import { useState, memo } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-export default function Header() {
+function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { data: session, isPending, refetch } = useSession();
   const router = useRouter();
@@ -27,6 +27,7 @@ export default function Header() {
     if (error?.code) {
       toast.error(error.code);
     } else {
+      localStorage.removeItem("bearer_token");
       refetch();
       router.push("/");
     }
@@ -35,7 +36,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center space-x-2">
+        <Link href="/" className="flex items-center space-x-2" prefetch={true}>
           <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary">
             <Heart className="h-6 w-6 text-primary-foreground" />
           </div>
@@ -44,25 +45,25 @@ export default function Header() {
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center space-x-6">
-          <Link href="/plans" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/plans" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             Plans
           </Link>
-          <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             Dashboard
           </Link>
-          <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             Store
           </Link>
-          <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             Community
           </Link>
-          <Link href="/rewards" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/rewards" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             Rewards
           </Link>
-          <Link href="/corporate" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/corporate" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             For Business
           </Link>
-          <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors">
+          <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
             About
           </Link>
         </nav>
@@ -88,10 +89,10 @@ export default function Header() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/dashboard">Dashboard</Link>
+                  <Link href="/dashboard" prefetch={true}>Dashboard</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/rewards">Rewards</Link>
+                  <Link href="/rewards" prefetch={true}>Rewards</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut} className="text-destructive">
@@ -103,10 +104,10 @@ export default function Header() {
           ) : (
             <>
               <Button variant="ghost" asChild>
-                <Link href="/login">Sign In</Link>
+                <Link href="/login" prefetch={true}>Sign In</Link>
               </Button>
               <Button asChild>
-                <Link href="/register">Get Started</Link>
+                <Link href="/register" prefetch={true}>Get Started</Link>
               </Button>
             </>
           )}
@@ -128,25 +129,25 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="md:hidden border-t bg-background">
           <nav className="container mx-auto flex flex-col space-y-4 px-4 py-6">
-            <Link href="/plans" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/plans" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               Plans
             </Link>
-            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               Dashboard
             </Link>
-            <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/store" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               Store
             </Link>
-            <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/community" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               Community
             </Link>
-            <Link href="/rewards" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/rewards" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               Rewards
             </Link>
-            <Link href="/corporate" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/corporate" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               For Business
             </Link>
-            <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors">
+            <Link href="/about" className="text-sm font-medium hover:text-primary transition-colors" prefetch={true}>
               About
             </Link>
             <div className="flex flex-col space-y-2 pt-4">
@@ -166,10 +167,10 @@ export default function Header() {
               ) : (
                 <>
                   <Button variant="ghost" asChild>
-                    <Link href="/login">Sign In</Link>
+                    <Link href="/login" prefetch={true}>Sign In</Link>
                   </Button>
                   <Button asChild>
-                    <Link href="/register">Get Started</Link>
+                    <Link href="/register" prefetch={true}>Get Started</Link>
                   </Button>
                 </>
               )}
@@ -180,3 +181,5 @@ export default function Header() {
     </header>
   );
 }
+
+export default memo(Header);

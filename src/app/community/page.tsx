@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback, memo } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -25,10 +25,195 @@ import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
+// Memoized group card component
+const GroupCard = memo(({ group }: any) => (
+  <Card className="hover:border-primary transition-colors">
+    <CardHeader>
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <CardTitle className="flex items-center gap-2">
+            <Users className="h-5 w-5 text-primary" />
+            {group.name}
+          </CardTitle>
+          <CardDescription className="mt-2">{group.description}</CardDescription>
+        </div>
+        {group.isJoined && (
+          <Badge variant="secondary">Joined</Badge>
+        )}
+      </div>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      <div className="flex items-center justify-between text-sm">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <Users className="h-4 w-4" />
+          <span>{group.members.toLocaleString()} members</span>
+        </div>
+        <Badge variant={
+          group.activity === "Very Active" ? "default" :
+          group.activity === "Active" ? "secondary" : "outline"
+        }>
+          {group.activity}
+        </Badge>
+      </div>
+      <Button 
+        className="w-full" 
+        variant={group.isJoined ? "outline" : "default"}
+      >
+        {group.isJoined ? "View Group" : "Join Group"}
+      </Button>
+    </CardContent>
+  </Card>
+));
+GroupCard.displayName = "GroupCard";
+
+// Memoized buddy card
+const BuddyCard = memo(({ buddy }: any) => (
+  <Card className="hover:border-primary transition-colors">
+    <CardHeader>
+      <div className="flex items-center gap-3">
+        <Avatar className="h-12 w-12">
+          <AvatarFallback className="bg-primary text-primary-foreground">
+            {buddy.avatar}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1">
+          <CardTitle className="text-lg">{buddy.name}</CardTitle>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge variant="secondary" className="text-xs">
+              {buddy.daysQuit} days quit
+            </Badge>
+            <div className={`w-2 h-2 rounded-full ${
+              buddy.status === "Online" ? "bg-green-500" : "bg-amber-500"
+            }`} />
+          </div>
+        </div>
+      </div>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-muted-foreground">Match Score</span>
+        <Badge className="bg-primary">{buddy.matchScore}%</Badge>
+      </div>
+      <div>
+        <p className="text-sm text-muted-foreground mb-2">Interests:</p>
+        <div className="flex flex-wrap gap-2">
+          {buddy.interests.map((interest: string, i: number) => (
+            <Badge key={i} variant="outline" className="text-xs">
+              {interest}
+            </Badge>
+          ))}
+        </div>
+      </div>
+      <Button className="w-full gap-2">
+        <MessageCircle className="h-4 w-4" />
+        Connect
+      </Button>
+    </CardContent>
+  </Card>
+));
+BuddyCard.displayName = "BuddyCard";
+
+// Memoized coach card
+const CoachCard = memo(({ coach }: any) => (
+  <Card className="hover:border-primary transition-colors">
+    <CardContent className="pt-6">
+      <div className="flex flex-col md:flex-row gap-6">
+        <Avatar className="h-24 w-24">
+          <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+            {coach.avatar}
+          </AvatarFallback>
+        </Avatar>
+        
+        <div className="flex-1 space-y-4">
+          <div>
+            <h3 className="text-xl font-bold">{coach.name}</h3>
+            <p className="text-muted-foreground">{coach.title}</p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-4 text-sm">
+            <div>
+              <p className="text-muted-foreground">Experience</p>
+              <p className="font-bold">{coach.experience}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Rating</p>
+              <div className="flex items-center gap-1">
+                <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
+                <span className="font-bold">{coach.rating}</span>
+                <span className="text-muted-foreground">({coach.sessions} sessions)</span>
+              </div>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Availability</p>
+              <p className="font-bold text-green-600">{coach.availability}</p>
+            </div>
+          </div>
+          
+          <div className="flex gap-3">
+            <Button className="gap-2">
+              <Video className="h-4 w-4" />
+              Book Video Session
+            </Button>
+            <Button variant="outline" className="gap-2">
+              <MessageCircle className="h-4 w-4" />
+              Chat Now
+            </Button>
+          </div>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+));
+CoachCard.displayName = "CoachCard";
+
+// Memoized post card
+const PostCard = memo(({ post }: any) => (
+  <Card className="hover:border-primary/50 transition-colors">
+    <CardContent className="pt-6 space-y-4">
+      <div className="flex items-start gap-3">
+        <Avatar>
+          <AvatarFallback className="bg-primary text-primary-foreground">
+            {post.avatar}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex-1">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-bold">{post.author}</p>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>{post.time}</span>
+                <span>•</span>
+                <span>{post.group}</span>
+              </div>
+            </div>
+          </div>
+          <p className="mt-3">{post.content}</p>
+          <div className="flex items-center gap-6 mt-4">
+            <Button variant="ghost" size="sm" className="gap-2">
+              <ThumbsUp className="h-4 w-4" />
+              <span>{post.likes}</span>
+            </Button>
+            <Button variant="ghost" size="sm" className="gap-2">
+              <MessageCircle className="h-4 w-4" />
+              <span>{post.comments}</span>
+            </Button>
+            <Button variant="ghost" size="sm" className="gap-2">
+              <Heart className="h-4 w-4" />
+              Support
+            </Button>
+          </div>
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+));
+PostCard.displayName = "PostCard";
+
 export default function CommunityPage() {
   const [newMessage, setNewMessage] = useState("");
 
-  const groups = [
+  // Memoize static data
+  const groups = useMemo(() => [
     {
       id: 1,
       name: "Quit Together India",
@@ -61,9 +246,9 @@ export default function CommunityPage() {
       activity: "Active",
       isJoined: false,
     },
-  ];
+  ], []);
 
-  const buddies = [
+  const buddies = useMemo(() => [
     {
       id: 1,
       name: "Priya Sharma",
@@ -91,9 +276,9 @@ export default function CommunityPage() {
       interests: ["Art", "Music", "Travel"],
       status: "Away",
     },
-  ];
+  ], []);
 
-  const coaches = [
+  const coaches = useMemo(() => [
     {
       id: 1,
       name: "Dr. Rajesh Kumar",
@@ -124,9 +309,9 @@ export default function CommunityPage() {
       sessions: 3120,
       availability: "Next: Tomorrow",
     },
-  ];
+  ], []);
 
-  const recentPosts = [
+  const recentPosts = useMemo(() => [
     {
       id: 1,
       author: "Rohit M.",
@@ -157,7 +342,7 @@ export default function CommunityPage() {
       comments: 24,
       group: "Quit Together India",
     },
-  ];
+  ], []);
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
@@ -202,42 +387,7 @@ export default function CommunityPage() {
 
               <div className="grid md:grid-cols-2 gap-6">
                 {groups.map((group) => (
-                  <Card key={group.id} className="hover:border-primary transition-colors">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <CardTitle className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-primary" />
-                            {group.name}
-                          </CardTitle>
-                          <CardDescription className="mt-2">{group.description}</CardDescription>
-                        </div>
-                        {group.isJoined && (
-                          <Badge variant="secondary">Joined</Badge>
-                        )}
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center justify-between text-sm">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Users className="h-4 w-4" />
-                          <span>{group.members.toLocaleString()} members</span>
-                        </div>
-                        <Badge variant={
-                          group.activity === "Very Active" ? "default" :
-                          group.activity === "Active" ? "secondary" : "outline"
-                        }>
-                          {group.activity}
-                        </Badge>
-                      </div>
-                      <Button 
-                        className="w-full" 
-                        variant={group.isJoined ? "outline" : "default"}
-                      >
-                        {group.isJoined ? "View Group" : "Join Group"}
-                      </Button>
-                    </CardContent>
-                  </Card>
+                  <GroupCard key={group.id} group={group} />
                 ))}
               </div>
             </TabsContent>
@@ -270,48 +420,7 @@ export default function CommunityPage() {
                 <h3 className="text-xl font-bold mb-4">Suggested Buddies</h3>
                 <div className="grid md:grid-cols-3 gap-6">
                   {buddies.map((buddy) => (
-                    <Card key={buddy.id} className="hover:border-primary transition-colors">
-                      <CardHeader>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-12 w-12">
-                            <AvatarFallback className="bg-primary text-primary-foreground">
-                              {buddy.avatar}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="flex-1">
-                            <CardTitle className="text-lg">{buddy.name}</CardTitle>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="secondary" className="text-xs">
-                                {buddy.daysQuit} days quit
-                              </Badge>
-                              <div className={`w-2 h-2 rounded-full ${
-                                buddy.status === "Online" ? "bg-green-500" : "bg-amber-500"
-                              }`} />
-                            </div>
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-muted-foreground">Match Score</span>
-                          <Badge className="bg-primary">{buddy.matchScore}%</Badge>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground mb-2">Interests:</p>
-                          <div className="flex flex-wrap gap-2">
-                            {buddy.interests.map((interest, i) => (
-                              <Badge key={i} variant="outline" className="text-xs">
-                                {interest}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                        <Button className="w-full gap-2">
-                          <MessageCircle className="h-4 w-4" />
-                          Connect
-                        </Button>
-                      </CardContent>
-                    </Card>
+                    <BuddyCard key={buddy.id} buddy={buddy} />
                   ))}
                 </div>
               </div>
@@ -350,54 +459,7 @@ export default function CommunityPage() {
 
               <div className="space-y-6">
                 {coaches.map((coach) => (
-                  <Card key={coach.id} className="hover:border-primary transition-colors">
-                    <CardContent className="pt-6">
-                      <div className="flex flex-col md:flex-row gap-6">
-                        <Avatar className="h-24 w-24">
-                          <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
-                            {coach.avatar}
-                          </AvatarFallback>
-                        </Avatar>
-                        
-                        <div className="flex-1 space-y-4">
-                          <div>
-                            <h3 className="text-xl font-bold">{coach.name}</h3>
-                            <p className="text-muted-foreground">{coach.title}</p>
-                          </div>
-                          
-                          <div className="grid md:grid-cols-3 gap-4 text-sm">
-                            <div>
-                              <p className="text-muted-foreground">Experience</p>
-                              <p className="font-bold">{coach.experience}</p>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Rating</p>
-                              <div className="flex items-center gap-1">
-                                <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
-                                <span className="font-bold">{coach.rating}</span>
-                                <span className="text-muted-foreground">({coach.sessions} sessions)</span>
-                              </div>
-                            </div>
-                            <div>
-                              <p className="text-muted-foreground">Availability</p>
-                              <p className="font-bold text-green-600">{coach.availability}</p>
-                            </div>
-                          </div>
-                          
-                          <div className="flex gap-3">
-                            <Button className="gap-2">
-                              <Video className="h-4 w-4" />
-                              Book Video Session
-                            </Button>
-                            <Button variant="outline" className="gap-2">
-                              <MessageCircle className="h-4 w-4" />
-                              Chat Now
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <CoachCard key={coach.id} coach={coach} />
                 ))}
               </div>
 
@@ -410,7 +472,7 @@ export default function CommunityPage() {
                     Upgrade to Premium or Kit subscription to access unlimited coach sessions
                   </p>
                   <Button asChild>
-                    <Link href="/plans">View Plans</Link>
+                    <Link href="/plans" prefetch={true}>View Plans</Link>
                   </Button>
                 </CardContent>
               </Card>
@@ -445,44 +507,7 @@ export default function CommunityPage() {
               {/* Recent Posts */}
               <div className="space-y-4">
                 {recentPosts.map((post) => (
-                  <Card key={post.id} className="hover:border-primary/50 transition-colors">
-                    <CardContent className="pt-6 space-y-4">
-                      <div className="flex items-start gap-3">
-                        <Avatar>
-                          <AvatarFallback className="bg-primary text-primary-foreground">
-                            {post.avatar}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center justify-between">
-                            <div>
-                              <p className="font-bold">{post.author}</p>
-                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                <span>{post.time}</span>
-                                <span>•</span>
-                                <span>{post.group}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <p className="mt-3">{post.content}</p>
-                          <div className="flex items-center gap-6 mt-4">
-                            <Button variant="ghost" size="sm" className="gap-2">
-                              <ThumbsUp className="h-4 w-4" />
-                              <span>{post.likes}</span>
-                            </Button>
-                            <Button variant="ghost" size="sm" className="gap-2">
-                              <MessageCircle className="h-4 w-4" />
-                              <span>{post.comments}</span>
-                            </Button>
-                            <Button variant="ghost" size="sm" className="gap-2">
-                              <Heart className="h-4 w-4" />
-                              Support
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <PostCard key={post.id} post={post} />
                 ))}
               </div>
             </TabsContent>

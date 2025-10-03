@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback, memo, lazy, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -30,9 +30,11 @@ import {
 import Link from "next/link";
 import { toast } from "sonner";
 import { authClient, useSession } from "@/lib/auth-client";
-import { MoodTracker } from "@/components/dashboard/MoodTracker";
-import { CravingsHeatmap } from "@/components/dashboard/CravingsHeatmap";
-import { BreathingExercise } from "@/components/dashboard/BreathingExercise";
+
+// Lazy load heavy components
+const MoodTracker = lazy(() => import("@/components/dashboard/MoodTracker").then(m => ({ default: m.MoodTracker })));
+const CravingsHeatmap = lazy(() => import("@/components/dashboard/CravingsHeatmap").then(m => ({ default: m.CravingsHeatmap })));
+const BreathingExercise = lazy(() => import("@/components/dashboard/BreathingExercise").then(m => ({ default: m.BreathingExercise })));
 
 interface UserData {
   id: number;
@@ -90,6 +92,27 @@ interface BadgeData {
   unlockCriteria: string;
 }
 
+// Memoized stat card component
+const StatCard = memo(({ title, value, subtitle, icon: Icon, gradient, valueColor }: any) => (
+  <Card className={`border-2 ${gradient}`}>
+    <CardHeader className="pb-3">
+      <div className="flex items-center justify-between">
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+        <Icon className={`h-4 w-4 ${valueColor}`} />
+      </div>
+    </CardHeader>
+    <CardContent>
+      <div className={`text-3xl font-bold ${valueColor}`}>{value}</div>
+      <p className="text-xs text-muted-foreground mt-1">
+        {subtitle}
+      </p>
+    </CardContent>
+  </Card>
+));
+StatCard.displayName = "StatCard";
+
 export default function DashboardPage() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [allBadges, setAllBadges] = useState<BadgeData[]>([]);
@@ -107,56 +130,51 @@ export default function DashboardPage() {
     }
   }, [session, isPending, router]);
 
-  // Fetch all dashboard data
-  const fetchDashboardData = async () => {
+  // Optimized parallel data fetching
+  const fetchDashboardData = useCallback(async () => {
     if (!session?.user) return;
 
     try {
       setIsLoading(true);
       const token = localStorage.getItem("bearer_token");
       
-      // Fetch user data with all related information
-      const userRes = await fetch(`/api/users/1`);
-      if (!userRes.ok) throw new Error('Failed to fetch user data');
-      const user = await userRes.json();
+      // Parallel API calls for maximum speed
+      const [userRes, badgesRes, quitPlanRes, cravingsRes] = await Promise.all([
+        fetch(`/api/users/1`),
+        fetch('/api/badges?limit=100'),
+        fetch(`/api/quit-plan?userId=1`),
+        fetch('/api/cravings/1', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      ]);
       
-      // Fetch all badges
-      const badgesRes = await fetch('/api/badges?limit=100');
-      if (!badgesRes.ok) throw new Error('Failed to fetch badges');
-      const badges = await badgesRes.json();
-      
-      // Fetch quit plan - now using query parameter
-      const quitPlanRes = await fetch(`/api/quit-plan?userId=1`);
-      if (!quitPlanRes.ok) throw new Error('Failed to fetch quit plan');
-      const plan = await quitPlanRes.json();
-      
-      // Fetch cravings for heatmap
-      const cravingsRes = await fetch('/api/cravings/1', {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (cravingsRes.ok) {
-        const cravingsData = await cravingsRes.json();
-        setCravings(cravingsData);
-      }
+      // Process responses in parallel
+      const [user, badges, plan, cravingsData] = await Promise.all([
+        userRes.ok ? userRes.json() : null,
+        badgesRes.ok ? badgesRes.json() : [],
+        quitPlanRes.ok ? quitPlanRes.json() : [],
+        cravingsRes.ok ? cravingsRes.json() : []
+      ]);
       
       setUserData(user);
       setAllBadges(badges);
       setQuitPlan(plan);
+      setCravings(cravingsData);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       toast.error('Failed to load dashboard data');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [session]);
 
   useEffect(() => {
     if (session?.user) {
       fetchDashboardData();
     }
-  }, [session]);
+  }, [session, fetchDashboardData]);
 
-  const handleCravingLog = async () => {
+  const handleCravingLog = useCallback(async () => {
     try {
       setIsLoggingCraving(true);
       
@@ -182,17 +200,19 @@ export default function DashboardPage() {
     } finally {
       setIsLoggingCraving(false);
     }
-  };
+  }, [fetchDashboardData]);
 
-  // Merge user badges with all badges to show locked/unlocked status
-  const badgesWithStatus = allBadges.map(badge => {
-    const userBadge = userData?.badges?.find(ub => ub.badgeId === badge.id);
-    return {
-      ...badge,
-      unlocked: !!userBadge,
-      unlockedAt: userBadge?.unlockedAt
-    };
-  });
+  // Memoize badges with status
+  const badgesWithStatus = useMemo(() => 
+    allBadges.map(badge => {
+      const userBadge = userData?.badges?.find(ub => ub.badgeId === badge.id);
+      return {
+        ...badge,
+        unlocked: !!userBadge,
+        unlockedAt: userBadge?.unlockedAt
+      };
+    }), [allBadges, userData?.badges]
+  );
 
   if (isPending || isLoading) {
     return (
@@ -262,66 +282,39 @@ export default function DashboardPage() {
                 Log Craving
               </Button>
               <Button asChild variant="outline" className="gap-2">
-                <Link href="/community">
+                <Link href="/community" prefetch={true}>
                   Get Support
                 </Link>
               </Button>
             </div>
           </div>
 
-          {/* Key Stats Grid */}
+          {/* Key Stats Grid - Using memoized component */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="border-2 border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Days Quit
-                  </CardTitle>
-                  <Calendar className="h-4 w-4 text-primary" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-primary">{userData.daysQuit}</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Keep going! 💪
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2 border-orange-500/20 bg-gradient-to-br from-orange-500/10 to-orange-500/5">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Current Streak
-                  </CardTitle>
-                  <Flame className="h-4 w-4 text-orange-500" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-orange-500">{userData.currentStreak} 🔥</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Longest: {userData.longestStreak} days
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2 border-green-500/20 bg-gradient-to-br from-green-500/10 to-green-500/5">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">
-                    Money Saved
-                  </CardTitle>
-                  <Wallet className="h-4 w-4 text-green-500" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-green-500">₹{userData.moneySaved.toLocaleString()}</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {userData.cigarettesAvoided} cigarettes avoided
-                </p>
-              </CardContent>
-            </Card>
-
+            <StatCard
+              title="Days Quit"
+              value={userData.daysQuit}
+              subtitle="Keep going! 💪"
+              icon={Calendar}
+              gradient="border-primary/20 bg-gradient-to-br from-primary/10 to-primary/5"
+              valueColor="text-primary"
+            />
+            <StatCard
+              title="Current Streak"
+              value={`${userData.currentStreak} 🔥`}
+              subtitle={`Longest: ${userData.longestStreak} days`}
+              icon={Flame}
+              gradient="border-orange-500/20 bg-gradient-to-br from-orange-500/10 to-orange-500/5"
+              valueColor="text-orange-500"
+            />
+            <StatCard
+              title="Money Saved"
+              value={`₹${userData.moneySaved.toLocaleString()}`}
+              subtitle={`${userData.cigarettesAvoided} cigarettes avoided`}
+              icon={Wallet}
+              gradient="border-green-500/20 bg-gradient-to-br from-green-500/10 to-green-500/5"
+              valueColor="text-green-500"
+            />
             <Card className="border-2 border-blue-500/20 bg-gradient-to-br from-blue-500/10 to-blue-500/5">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
@@ -347,14 +340,15 @@ export default function DashboardPage() {
               <TabsTrigger value="relief">Relief Tools</TabsTrigger>
             </TabsList>
 
-            {/* New Overview Tab */}
+            {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
-                {/* Cravings Heatmap */}
-                <CravingsHeatmap cravings={cravings} />
-
-                {/* Mood Tracker */}
-                <MoodTracker onMoodLogged={fetchDashboardData} />
+                <Suspense fallback={<Card className="h-64 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></Card>}>
+                  <CravingsHeatmap cravings={cravings} />
+                </Suspense>
+                <Suspense fallback={<Card className="h-64 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></Card>}>
+                  <MoodTracker onMoodLogged={fetchDashboardData} />
+                </Suspense>
               </div>
 
               {/* Community Feed Preview */}
@@ -369,7 +363,7 @@ export default function DashboardPage() {
                       <CardDescription>Recent updates from your quit journey community</CardDescription>
                     </div>
                     <Button asChild variant="outline">
-                      <Link href="/community">View All</Link>
+                      <Link href="/community" prefetch={true}>View All</Link>
                     </Button>
                   </div>
                 </CardHeader>
@@ -425,19 +419,19 @@ export default function DashboardPage() {
                     <span className="text-sm">Log Craving</span>
                   </Button>
                   <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
-                    <Link href="/rewards">
+                    <Link href="/rewards" prefetch={true}>
                       <Zap className="h-6 w-6" />
                       <span className="text-sm">Redeem Coins</span>
                     </Link>
                   </Button>
                   <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
-                    <Link href="/community">
+                    <Link href="/community" prefetch={true}>
                       <MessageCircle className="h-6 w-6" />
                       <span className="text-sm">Join Chat</span>
                     </Link>
                   </Button>
                   <Button variant="outline" className="h-24 flex flex-col gap-2" asChild>
-                    <Link href="/plans">
+                    <Link href="/plans" prefetch={true}>
                       <Trophy className="h-6 w-6" />
                       <span className="text-sm">Upgrade Plan</span>
                     </Link>
@@ -449,7 +443,6 @@ export default function DashboardPage() {
             {/* Progress Tab */}
             <TabsContent value="progress" className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
-                {/* Health Improvements */}
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -496,7 +489,6 @@ export default function DashboardPage() {
                   </CardContent>
                 </Card>
 
-                {/* Quit Plan Progress */}
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
@@ -613,7 +605,7 @@ export default function DashboardPage() {
                       <p className="text-sm text-muted-foreground">Use once per month</p>
                     </div>
                     <Button asChild>
-                      <Link href="/plans">Unlock Premium</Link>
+                      <Link href="/plans" prefetch={true}>Unlock Premium</Link>
                     </Button>
                   </div>
                 </CardContent>
@@ -682,7 +674,7 @@ export default function DashboardPage() {
                       <p className="text-sm text-muted-foreground mt-1">Coins earned</p>
                     </div>
                     <Button asChild>
-                      <Link href="/rewards">Redeem Rewards</Link>
+                      <Link href="/rewards" prefetch={true}>Redeem Rewards</Link>
                     </Button>
                   </div>
                 </CardContent>
@@ -692,7 +684,9 @@ export default function DashboardPage() {
             {/* Enhanced Relief Tools Tab */}
             <TabsContent value="relief" className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
-                <BreathingExercise />
+                <Suspense fallback={<Card className="h-64 flex items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></Card>}>
+                  <BreathingExercise />
+                </Suspense>
                 
                 <Card>
                   <CardHeader>
@@ -709,13 +703,13 @@ export default function DashboardPage() {
                       <span>Distraction Tips</span>
                     </Button>
                     <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg" asChild>
-                      <Link href="/community">
+                      <Link href="/community" prefetch={true}>
                         <Heart className="h-8 w-8 text-primary" />
                         <span>Community</span>
                       </Link>
                     </Button>
                     <Button variant="outline" className="h-24 flex flex-col gap-2" size="lg" asChild>
-                      <Link href="/rewards">
+                      <Link href="/rewards" prefetch={true}>
                         <Zap className="h-8 w-8 text-primary" />
                         <span>Rewards</span>
                       </Link>

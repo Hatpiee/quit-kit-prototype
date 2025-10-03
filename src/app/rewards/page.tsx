@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, memo } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,92 @@ import {
   ShoppingBag,
   TrendingUp
 } from "lucide-react";
+import Link from "next/link";
+
+// Memoized reward card component
+const RewardCard = memo(({ reward, userCoins }: any) => {
+  const Icon = reward.icon;
+  const canAfford = userCoins >= reward.coins;
+  
+  return (
+    <Card 
+      className={`hover:border-primary transition-all ${
+        !canAfford ? 'opacity-60' : ''
+      }`}
+    >
+      <div className="relative h-48 overflow-hidden rounded-t-lg">
+        <img 
+          src={reward.image} 
+          alt={reward.name}
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+        <Badge className="absolute top-3 right-3 bg-amber-500 text-white">
+          <Zap className="h-3 w-3 mr-1" />
+          {reward.coins} coins
+        </Badge>
+      </div>
+      
+      <CardHeader>
+        <div className="flex items-start gap-2">
+          <Icon className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
+          <div className="flex-1">
+            <CardTitle className="text-lg">{reward.name}</CardTitle>
+            <CardDescription className="mt-1">{reward.partner}</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-3">
+        <div className="flex items-center justify-between text-sm">
+          <Badge variant="secondary">{reward.category}</Badge>
+          <span className="font-bold text-green-600">{reward.value}</span>
+        </div>
+        
+        <div className="p-3 bg-primary/5 rounded-lg">
+          <div className="flex items-center gap-2">
+            <Tag className="h-4 w-4 text-primary" />
+            <span className="font-medium text-sm">{reward.discount}</span>
+          </div>
+        </div>
+
+        <Button 
+          className="w-full" 
+          disabled={!canAfford}
+        >
+          {canAfford ? 'Redeem Now' : `Need ${reward.coins - userCoins} more coins`}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+});
+RewardCard.displayName = "RewardCard";
+
+// Memoized redemption card
+const RedemptionCard = memo(({ redemption }: any) => (
+  <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+    <div className="flex items-center gap-3">
+      <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+        <Gift className="h-5 w-5 text-primary" />
+      </div>
+      <div>
+        <p className="font-medium">{redemption.name}</p>
+        <p className="text-sm text-muted-foreground">{redemption.date}</p>
+      </div>
+    </div>
+    <Badge variant="outline" className="flex items-center gap-1">
+      <Zap className="h-3 w-3" />
+      {redemption.coins} coins
+    </Badge>
+  </div>
+));
+RedemptionCard.displayName = "RedemptionCard";
 
 export default function RewardsPage() {
   const userCoins = 420;
 
-  const rewards = [
+  // Memoize all static data
+  const rewards = useMemo(() => [
     {
       id: 1,
       name: "CureFit Gym Membership",
@@ -111,15 +193,15 @@ export default function RewardsPage() {
       value: "₹1,500 saved",
       image: "https://images.unsplash.com/photo-1557935728-e6d1eaabe558?w=400&h=300&fit=crop",
     },
-  ];
+  ], []);
 
-  const categories = ["All", "Fitness", "Wellness", "Mental Wellness", "Education", "Quit Tools", "Nutrition"];
+  const categories = useMemo(() => ["All", "Fitness", "Wellness", "Mental Wellness", "Education", "Quit Tools", "Nutrition"], []);
 
-  const recentRedemptions = [
+  const recentRedemptions = useMemo(() => [
     { name: "Organic India Tea Voucher", coins: 100, date: "2 days ago" },
     { name: "Gym Membership Discount", coins: 150, date: "5 days ago" },
     { name: "Book Voucher", coins: 80, date: "1 week ago" },
-  ];
+  ], []);
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
@@ -211,62 +293,9 @@ export default function RewardsPage() {
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                   {rewards
                     .filter((reward) => category === "All" || reward.category === category)
-                    .map((reward) => {
-                      const Icon = reward.icon;
-                      const canAfford = userCoins >= reward.coins;
-                      
-                      return (
-                        <Card 
-                          key={reward.id} 
-                          className={`hover:border-primary transition-all ${
-                            !canAfford ? 'opacity-60' : ''
-                          }`}
-                        >
-                          <div className="relative h-48 overflow-hidden rounded-t-lg">
-                            <img 
-                              src={reward.image} 
-                              alt={reward.name}
-                              className="w-full h-full object-cover"
-                            />
-                            <Badge className="absolute top-3 right-3 bg-amber-500 text-white">
-                              <Zap className="h-3 w-3 mr-1" />
-                              {reward.coins} coins
-                            </Badge>
-                          </div>
-                          
-                          <CardHeader>
-                            <div className="flex items-start gap-2">
-                              <Icon className="h-5 w-5 text-primary flex-shrink-0 mt-1" />
-                              <div className="flex-1">
-                                <CardTitle className="text-lg">{reward.name}</CardTitle>
-                                <CardDescription className="mt-1">{reward.partner}</CardDescription>
-                              </div>
-                            </div>
-                          </CardHeader>
-
-                          <CardContent className="space-y-3">
-                            <div className="flex items-center justify-between text-sm">
-                              <Badge variant="secondary">{reward.category}</Badge>
-                              <span className="font-bold text-green-600">{reward.value}</span>
-                            </div>
-                            
-                            <div className="p-3 bg-primary/5 rounded-lg">
-                              <div className="flex items-center gap-2">
-                                <Tag className="h-4 w-4 text-primary" />
-                                <span className="font-medium text-sm">{reward.discount}</span>
-                              </div>
-                            </div>
-
-                            <Button 
-                              className="w-full" 
-                              disabled={!canAfford}
-                            >
-                              {canAfford ? 'Redeem Now' : `Need ${reward.coins - userCoins} more coins`}
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
+                    .map((reward) => (
+                      <RewardCard key={reward.id} reward={reward} userCoins={userCoins} />
+                    ))}
                 </div>
               </TabsContent>
             ))}
@@ -284,21 +313,7 @@ export default function RewardsPage() {
               {recentRedemptions.length > 0 ? (
                 <div className="space-y-3">
                   {recentRedemptions.map((redemption, i) => (
-                    <div key={i} className="flex items-center justify-between p-4 bg-muted rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                          <Gift className="h-5 w-5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="font-medium">{redemption.name}</p>
-                          <p className="text-sm text-muted-foreground">{redemption.date}</p>
-                        </div>
-                      </div>
-                      <Badge variant="outline" className="flex items-center gap-1">
-                        <Zap className="h-3 w-3" />
-                        {redemption.coins} coins
-                      </Badge>
-                    </div>
+                    <RedemptionCard key={i} redemption={redemption} />
                   ))}
                 </div>
               ) : (

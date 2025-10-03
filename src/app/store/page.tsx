@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback, memo } from "react";
 import { useRouter } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -24,6 +24,84 @@ interface Product {
   stock: number;
   tags: string[];
 }
+
+// Memoized product card
+const ProductCard = memo(({ product, cart, onAddToCart, onCheckout, calculatePrice }: any) => {
+  const pricing = calculatePrice(product.price);
+  const isBundle = product.category === "bundle";
+  
+  return (
+    <Card className="overflow-hidden hover:shadow-lg transition-shadow">
+      <div className={`relative ${isBundle ? 'h-64' : 'h-48'} bg-muted`}>
+        <Image
+          src={product.imageUrl}
+          alt={product.name}
+          fill
+          className="object-cover"
+        />
+        {pricing.discount > 0 && (
+          <Badge className={`absolute ${isBundle ? 'top-4 right-4' : 'top-2 right-2'} bg-green-600 ${isBundle ? '' : 'text-xs'}`}>
+            {isBundle ? `Save ${pricing.discount}%` : `-${pricing.discount}%`}
+          </Badge>
+        )}
+      </div>
+      <CardHeader className={isBundle ? '' : 'p-4'}>
+        <CardTitle className={isBundle ? '' : 'text-lg'}>{product.name}</CardTitle>
+        <CardDescription className={isBundle ? '' : 'text-sm line-clamp-2'}>
+          {product.description}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className={`space-y-${isBundle ? '4' : '3'} ${isBundle ? '' : 'p-4 pt-0'}`}>
+        <div className="flex items-baseline gap-2">
+          {pricing.discount > 0 ? (
+            <>
+              <span className={`${isBundle ? 'text-3xl' : 'text-2xl'} font-bold text-primary`}>₹{pricing.final}</span>
+              <span className={`${isBundle ? 'text-xl' : 'text-sm'} text-muted-foreground line-through`}>₹{pricing.original}</span>
+            </>
+          ) : (
+            <span className={`${isBundle ? 'text-3xl' : 'text-2xl'} font-bold`}>₹{pricing.original}</span>
+          )}
+        </div>
+        {isBundle && (
+          <div className="flex flex-wrap gap-2">
+            {product.tags.map((tag: string) => (
+              <Badge key={tag} variant="secondary">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
+        <div className={`flex items-center gap-2 ${isBundle ? 'text-sm' : 'text-xs'} text-muted-foreground`}>
+          <Package className="h-4 w-4" />
+          {product.stock} in stock
+        </div>
+      </CardContent>
+      <CardFooter className={`${isBundle ? 'flex gap-3' : 'p-4 pt-0 flex-col gap-2'}`}>
+        <Button
+          onClick={() => onAddToCart(product.id)}
+          variant="outline"
+          size={isBundle ? "default" : "sm"}
+          className={isBundle ? "flex-1" : "w-full"}
+        >
+          {isBundle ? "Add to Cart" : (
+            <>
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Add to Cart
+            </>
+          )}
+        </Button>
+        <Button 
+          onClick={() => onCheckout(product)} 
+          size={isBundle ? "default" : "sm"}
+          className={isBundle ? "flex-1" : "w-full"}
+        >
+          Buy Now
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+});
+ProductCard.displayName = "ProductCard";
 
 export default function StorePage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -51,15 +129,15 @@ export default function StorePage() {
     }
   };
 
-  const addToCart = (productId: number) => {
+  const addToCart = useCallback((productId: number) => {
     setCart((prev) => ({
       ...prev,
       [productId]: (prev[productId] || 0) + 1,
     }));
     toast.success("Added to cart!");
-  };
+  }, []);
 
-  const handleCheckout = async (product: Product) => {
+  const handleCheckout = useCallback(async (product: Product) => {
     if (!session?.user) {
       router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
       return;
@@ -93,27 +171,30 @@ export default function StorePage() {
       console.error("Error creating order:", error);
       toast.error("Failed to place order");
     }
-  };
+  }, [session, cart, router]);
 
-  const singleProducts = products.filter((p) => p.category === "single");
-  const bundles = products.filter((p) => p.category === "bundle");
+  // Memoize filtered products
+  const { singleProducts, bundles } = useMemo(() => ({
+    singleProducts: products.filter((p) => p.category === "single"),
+    bundles: products.filter((p) => p.category === "bundle")
+  }), [products]);
 
-  // Calculate discounts based on user plan (mocked for now)
-  const userPlan = "free"; // In real app, get from session/API
-  const getDiscount = () => {
-    if (userPlan === "kit") return 0.3; // 30% off
-    if (userPlan === "premium") return 0.15; // 15% off
+  const userPlan = "free";
+  
+  const getDiscount = useCallback(() => {
+    if (userPlan === "kit") return 0.3;
+    if (userPlan === "premium") return 0.15;
     return 0;
-  };
+  }, [userPlan]);
 
-  const calculatePrice = (basePrice: number) => {
+  const calculatePrice = useCallback((basePrice: number) => {
     const discount = getDiscount();
     return {
       original: basePrice,
       final: Math.round(basePrice * (1 - discount)),
       discount: Math.round(discount * 100),
     };
-  };
+  }, [getDiscount]);
 
   if (isLoading) {
     return (
@@ -195,7 +276,7 @@ export default function StorePage() {
             </div>
             <div className="text-center mt-8">
               <Button asChild size="lg">
-                <Link href="/plans">Upgrade for Better Savings →</Link>
+                <Link href="/plans" prefetch={true}>Upgrade for Better Savings →</Link>
               </Button>
             </div>
           </div>
@@ -218,65 +299,16 @@ export default function StorePage() {
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {bundles.map((product) => {
-                    const pricing = calculatePrice(product.price);
-                    return (
-                      <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                        <div className="relative h-64 bg-muted">
-                          <Image
-                            src={product.imageUrl}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                          />
-                          {pricing.discount > 0 && (
-                            <Badge className="absolute top-4 right-4 bg-green-600">
-                              Save {pricing.discount}%
-                            </Badge>
-                          )}
-                        </div>
-                        <CardHeader>
-                          <CardTitle>{product.name}</CardTitle>
-                          <CardDescription>{product.description}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          <div className="flex items-baseline gap-2">
-                            {pricing.discount > 0 ? (
-                              <>
-                                <span className="text-3xl font-bold text-primary">₹{pricing.final}</span>
-                                <span className="text-xl text-muted-foreground line-through">₹{pricing.original}</span>
-                              </>
-                            ) : (
-                              <span className="text-3xl font-bold">₹{pricing.original}</span>
-                            )}
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {product.tags.map((tag) => (
-                              <Badge key={tag} variant="secondary">
-                                {tag}
-                              </Badge>
-                            ))}
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Package className="h-4 w-4" />
-                            {product.stock} in stock
-                          </div>
-                        </CardContent>
-                        <CardFooter className="flex gap-3">
-                          <Button
-                            onClick={() => addToCart(product.id)}
-                            variant="outline"
-                            className="flex-1"
-                          >
-                            Add to Cart
-                          </Button>
-                          <Button onClick={() => handleCheckout(product)} className="flex-1">
-                            Buy Now
-                          </Button>
-                        </CardFooter>
-                      </Card>
-                    );
-                  })}
+                  {bundles.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      cart={cart}
+                      onAddToCart={addToCart}
+                      onCheckout={handleCheckout}
+                      calculatePrice={calculatePrice}
+                    />
+                  ))}
                 </div>
               </TabsContent>
 
@@ -288,61 +320,16 @@ export default function StorePage() {
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {singleProducts.map((product) => {
-                    const pricing = calculatePrice(product.price);
-                    return (
-                      <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow">
-                        <div className="relative h-48 bg-muted">
-                          <Image
-                            src={product.imageUrl}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                          />
-                          {pricing.discount > 0 && (
-                            <Badge className="absolute top-2 right-2 bg-green-600 text-xs">
-                              -{pricing.discount}%
-                            </Badge>
-                          )}
-                        </div>
-                        <CardHeader className="p-4">
-                          <CardTitle className="text-lg">{product.name}</CardTitle>
-                          <CardDescription className="text-sm line-clamp-2">
-                            {product.description}
-                          </CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-0 space-y-3">
-                          <div className="flex items-baseline gap-2">
-                            {pricing.discount > 0 ? (
-                              <>
-                                <span className="text-2xl font-bold text-primary">₹{pricing.final}</span>
-                                <span className="text-sm text-muted-foreground line-through">₹{pricing.original}</span>
-                              </>
-                            ) : (
-                              <span className="text-2xl font-bold">₹{pricing.original}</span>
-                            )}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {product.stock} in stock
-                          </div>
-                        </CardContent>
-                        <CardFooter className="p-4 pt-0 flex-col gap-2">
-                          <Button
-                            onClick={() => addToCart(product.id)}
-                            variant="outline"
-                            size="sm"
-                            className="w-full"
-                          >
-                            <ShoppingCart className="h-4 w-4 mr-2" />
-                            Add to Cart
-                          </Button>
-                          <Button onClick={() => handleCheckout(product)} size="sm" className="w-full">
-                            Buy Now
-                          </Button>
-                        </CardFooter>
-                      </Card>
-                    );
-                  })}
+                  {singleProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      cart={cart}
+                      onAddToCart={addToCart}
+                      onCheckout={handleCheckout}
+                      calculatePrice={calculatePrice}
+                    />
+                  ))}
                 </div>
               </TabsContent>
             </Tabs>
@@ -358,7 +345,7 @@ export default function StorePage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="secondary" asChild className="text-lg">
-                <Link href="/plans">View Plans</Link>
+                <Link href="/plans" prefetch={true}>View Plans</Link>
               </Button>
               <Button
                 size="lg"
@@ -366,7 +353,7 @@ export default function StorePage() {
                 className="text-lg border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary"
                 asChild
               >
-                <Link href="/dashboard">Continue Shopping</Link>
+                <Link href="/dashboard" prefetch={true}>Continue Shopping</Link>
               </Button>
             </div>
           </div>
