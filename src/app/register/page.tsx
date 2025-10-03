@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, useTransition, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
@@ -12,38 +12,61 @@ import { toast } from "sonner";
 import { Loader2, Leaf } from "lucide-react";
 
 export default function RegisterPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: ""
+  });
   const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Memoized validation
+  const validationErrors = useMemo(() => {
+    const errors: string[] = [];
+    
+    if (formData.password && formData.password.length < 8) {
+      errors.push("Password must be at least 8 characters");
+    }
+    
+    if (formData.password && formData.confirmPassword && formData.password !== formData.confirmPassword) {
+      errors.push("Passwords do not match");
+    }
+    
+    return errors;
+  }, [formData.password, formData.confirmPassword]);
+
+  // Optimized input handler
+  const handleInputChange = useCallback((field: keyof typeof formData) => (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = e.target.value;
+    startTransition(() => {
+      setFormData(prev => ({ ...prev, [field]: value }));
+    });
+  }, []);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!name || !email || !password || !confirmPassword) {
+    if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
       toast.error("Please fill in all fields");
       return;
     }
 
-    if (password !== confirmPassword) {
-      toast.error("Passwords do not match");
+    if (validationErrors.length > 0) {
+      toast.error(validationErrors[0]);
       return;
     }
 
-    if (password.length < 8) {
-      toast.error("Password must be at least 8 characters long");
-      return;
-    }
-
+    setIsLoading(true);
+    
     try {
-      setIsLoading(true);
-      
-      const { data, error } = await authClient.signUp.email({
-        email,
-        name,
-        password
+      const { error } = await authClient.signUp.email({
+        email: formData.email,
+        name: formData.name,
+        password: formData.password
       });
 
       if (error?.code) {
@@ -62,7 +85,9 @@ export default function RegisterPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, validationErrors, router]);
+
+  const isDisabled = isLoading || isPending;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-muted/30 p-4">
@@ -86,9 +111,9 @@ export default function RegisterPage() {
                 id="name"
                 type="text"
                 placeholder="John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={isLoading}
+                value={formData.name}
+                onChange={handleInputChange("name")}
+                disabled={isDisabled}
                 required
               />
             </div>
@@ -99,9 +124,9 @@ export default function RegisterPage() {
                 id="email"
                 type="email"
                 placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
+                value={formData.email}
+                onChange={handleInputChange("email")}
+                disabled={isDisabled}
                 required
               />
             </div>
@@ -112,9 +137,9 @@ export default function RegisterPage() {
                 id="password"
                 type="password"
                 placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading}
+                value={formData.password}
+                onChange={handleInputChange("password")}
+                disabled={isDisabled}
                 autoComplete="off"
                 required
               />
@@ -126,9 +151,9 @@ export default function RegisterPage() {
                 id="confirmPassword"
                 type="password"
                 placeholder="Re-enter your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={isLoading}
+                value={formData.confirmPassword}
+                onChange={handleInputChange("confirmPassword")}
+                disabled={isDisabled}
                 autoComplete="off"
                 required
               />
@@ -137,7 +162,7 @@ export default function RegisterPage() {
             <Button 
               type="submit" 
               className="w-full" 
-              disabled={isLoading}
+              disabled={isDisabled}
             >
               {isLoading ? (
                 <>
