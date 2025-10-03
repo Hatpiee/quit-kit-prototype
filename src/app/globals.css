@@ -1,3 +1,15 @@
+/* Updated: 2025-10-03T13:48:19.566Z */
+/* Updated: 2025-10-03T13:47:43.013Z */
+/* Updated: 2025-10-03T13:47:11.756Z */
+/* Updated: 2025-10-03T13:26:59.305Z */
+/* Updated: 2025-10-03T12:13:35.117Z */
+/* Updated: 2025-10-03T11:57:24.712Z */
+/* Updated: 2025-10-03T06:55:23.798Z */
+/* Updated: 2025-10-02T17:58:01.744Z */
+/* Updated: 2025-10-02T17:55:24.012Z */
+/* Updated: 2025-10-02T15:21:16.706Z */
+/* Updated: 2025-10-02T12:37:57.253Z */
+/* Updated: 2025-10-02T08:26:36.323Z */
 /* Updated: 2025-10-01T19:22:08.409Z */
 /* Updated: 2025-10-01T19:12:00.598Z */
 /* Updated: 2025-10-01T19:11:56.303Z */
@@ -138,9 +150,17 @@
   * {
     @apply border-border outline-ring/50;
   }
+  
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
   }
   
   h1, h2, h3, h4, h5, h6 {
@@ -158,6 +178,18 @@
   
   h3 {
     font-size: 1.875rem;
+  }
+}
+
+/* Performance optimizations */
+@layer utilities {
+  .gpu-accelerated {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  
+  .smooth-scroll {
+    -webkit-overflow-scrolling: touch;
   }
 }
 
