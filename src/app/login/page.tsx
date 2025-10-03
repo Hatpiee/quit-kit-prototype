@@ -1,39 +1,48 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Cigarette, Loader2 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
-import { Loader2, Leaf } from "lucide-react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+    rememberMe: false
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    startTransition(() => {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    });
+  }, []);
+
+  const handleCheckboxChange = useCallback((checked: boolean) => {
+    startTransition(() => {
+      setFormData(prev => ({ ...prev, rememberMe: checked }));
+    });
+  }, []);
+
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!email || !password) {
-      toast.error("Please fill in all fields");
-      return;
-    }
+    setIsLoading(true);
 
     try {
-      setIsLoading(true);
-      
       const { data, error } = await authClient.signIn.email({
-        email,
-        password,
-        rememberMe,
+        email: formData.email,
+        password: formData.password,
+        rememberMe: formData.rememberMe,
         callbackURL: "/dashboard"
       });
 
@@ -42,80 +51,92 @@ export default function LoginPage() {
         return;
       }
 
-      toast.success("Login successful! Redirecting...");
+      toast.success("Welcome back! Redirecting...");
       router.push("/dashboard");
-    } catch (error) {
-      console.error("Login error:", error);
+      
+    } catch (err) {
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData, router]);
+
+  // Prefetch dashboard route
+  useEffect(() => {
+    router.prefetch("/dashboard");
+  }, [router]);
+
+  const disabled = isLoading || isPending;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-muted/30 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 px-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1 text-center">
-          <div className="flex items-center justify-center mb-4">
-            <div className="bg-primary/10 p-3 rounded-full">
-              <Leaf className="h-8 w-8 text-primary" />
+        <CardHeader className="space-y-4">
+          <div className="flex justify-center">
+            <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-primary">
+              <Cigarette className="h-8 w-8 text-primary-foreground rotate-45" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-bold">Welcome Back</CardTitle>
-          <CardDescription>
-            Sign in to continue your quit journey
-          </CardDescription>
+          <div className="text-center space-y-2">
+            <CardTitle className="text-2xl">Welcome Back</CardTitle>
+            <CardDescription>
+              Sign in to continue your quit journey
+            </CardDescription>
+          </div>
         </CardHeader>
+
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <label htmlFor="email" className="text-sm font-medium">
+                Email
+              </label>
               <Input
                 id="email"
+                name="email"
                 type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
+                placeholder="your@email.com"
+                value={formData.email}
+                onChange={handleChange}
+                disabled={disabled}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
               <Input
                 id="password"
+                name="password"
                 type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={isLoading}
+                placeholder="••••••••"
+                value={formData.password}
+                onChange={handleChange}
+                disabled={disabled}
                 autoComplete="off"
                 required
               />
             </div>
 
             <div className="flex items-center space-x-2">
-              <Checkbox 
-                id="remember" 
-                checked={rememberMe}
-                onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-                disabled={isLoading}
+              <Checkbox
+                id="rememberMe"
+                checked={formData.rememberMe}
+                onCheckedChange={handleCheckboxChange}
+                disabled={disabled}
               />
-              <Label 
-                htmlFor="remember" 
-                className="text-sm font-normal cursor-pointer"
+              <label
+                htmlFor="rememberMe"
+                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
               >
                 Remember me
-              </Label>
+              </label>
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={isLoading}
-            >
-              {isLoading ? (
+            <Button type="submit" className="w-full" disabled={disabled}>
+              {disabled ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Signing in...
@@ -126,20 +147,28 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm">
-            <p className="text-muted-foreground">
-              Don't have an account?{" "}
-              <Link 
-                href="/register" 
-                className="text-primary font-medium hover:underline"
-              >
-                Create one now
-              </Link>
-            </p>
-          </div>
+          <div className="mt-6 space-y-4">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-card px-2 text-muted-foreground">
+                  New to Smart Quit Kit?
+                </span>
+              </div>
+            </div>
 
-          <div className="mt-4 p-3 bg-muted/50 rounded-lg text-xs text-center text-muted-foreground">
-            New to Quit-Kit? Register first to start your smoke-free journey! 🌱
+            <div className="text-center text-sm">
+              <p className="text-muted-foreground mb-2">
+                Don't have an account yet?
+              </p>
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/register" prefetch={true}>
+                  Create Account
+                </Link>
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>

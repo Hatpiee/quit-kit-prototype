@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useCallback, useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,64 @@ import {
   AlertCircle
 } from "lucide-react";
 
+// Memoize value card component
+const ValueCard = memo(({ icon: Icon, title, description }: { icon: any, title: string, description: string }) => (
+  <Card>
+    <CardHeader>
+      <Icon className="h-12 w-12 text-primary mb-4" />
+      <CardTitle>{title}</CardTitle>
+      <CardDescription>{description}</CardDescription>
+    </CardHeader>
+  </Card>
+));
+ValueCard.displayName = "ValueCard";
+
+// Memoize impact stat card
+const ImpactStatCard = memo(({ value, label }: { value: string, label: string }) => (
+  <Card className="text-center border-2 border-primary/20">
+    <CardContent className="pt-6">
+      <div className="text-4xl font-bold text-primary">{value}</div>
+      <p className="text-muted-foreground mt-2">{label}</p>
+    </CardContent>
+  </Card>
+));
+ImpactStatCard.displayName = "ImpactStatCard";
+
+// Memoize contact info card
+const ContactInfoCard = memo(({ icon: Icon, title, children }: { icon: any, title: string, children: React.ReactNode }) => (
+  <Card>
+    <CardContent className="pt-6">
+      <div className="flex items-start gap-4">
+        <Icon className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
+        <div>
+          <h4 className="font-bold mb-1">{title}</h4>
+          {children}
+        </div>
+      </div>
+    </CardContent>
+  </Card>
+));
+ContactInfoCard.displayName = "ContactInfoCard";
+
 export default function AboutPage() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: ""
+  });
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  }, []);
+
+  const handleSubmit = useCallback((e: React.FormEvent) => {
+    e.preventDefault();
+    // Handle form submission
+    console.log("Form submitted:", formData);
+  }, [formData]);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -79,6 +137,7 @@ export default function AboutPage() {
                   src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&h=600&fit=crop" 
                   alt="Team collaboration"
                   className="rounded-2xl shadow-2xl"
+                  loading="lazy"
                 />
               </div>
             </div>
@@ -95,35 +154,21 @@ export default function AboutPage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <Card>
-                <CardHeader>
-                  <Heart className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>Empathy First</CardTitle>
-                  <CardDescription>
-                    We understand that quitting is hard. We're here to support, not judge.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <Target className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>Science-Backed</CardTitle>
-                  <CardDescription>
-                    Every feature is designed based on addiction research and behavioral science.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <Users className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>Community Driven</CardTitle>
-                  <CardDescription>
-                    We believe in the power of peer support and shared experiences.
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              <ValueCard
+                icon={Heart}
+                title="Empathy First"
+                description="We understand that quitting is hard. We're here to support, not judge."
+              />
+              <ValueCard
+                icon={Target}
+                title="Science-Backed"
+                description="Every feature is designed based on addiction research and behavioral science."
+              />
+              <ValueCard
+                icon={Users}
+                title="Community Driven"
+                description="We believe in the power of peer support and shared experiences."
+              />
             </div>
           </div>
         </section>
@@ -141,30 +186,10 @@ export default function AboutPage() {
             </div>
 
             <div className="grid md:grid-cols-4 gap-8">
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="text-4xl font-bold text-primary">10,000+</div>
-                  <p className="text-muted-foreground mt-2">Active Users</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="text-4xl font-bold text-primary">7,000+</div>
-                  <p className="text-muted-foreground mt-2">Successfully Quit</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="text-4xl font-bold text-primary">₹10 Cr</div>
-                  <p className="text-muted-foreground mt-2">Money Saved</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <div className="text-4xl font-bold text-primary">50+</div>
-                  <p className="text-muted-foreground mt-2">Corporate Partners</p>
-                </CardContent>
-              </Card>
+              <ImpactStatCard value="10,000+" label="Active Users" />
+              <ImpactStatCard value="7,000+" label="Successfully Quit" />
+              <ImpactStatCard value="₹10 Cr" label="Money Saved" />
+              <ImpactStatCard value="50+" label="Corporate Partners" />
             </div>
           </div>
         </section>
@@ -338,47 +363,23 @@ export default function AboutPage() {
               <div className="grid md:grid-cols-2 gap-8">
                 {/* Contact Info */}
                 <div className="space-y-6">
-                  <Card>
-                    <CardContent className="pt-6">
-                      <div className="flex items-start gap-4">
-                        <Mail className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                        <div>
-                          <h4 className="font-bold mb-1">Email Us</h4>
-                          <p className="text-muted-foreground">info@smartquitkit.com</p>
-                          <p className="text-muted-foreground">support@smartquitkit.com</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <ContactInfoCard icon={Mail} title="Email Us">
+                    <p className="text-muted-foreground">info@smartquitkit.com</p>
+                    <p className="text-muted-foreground">support@smartquitkit.com</p>
+                  </ContactInfoCard>
 
-                  <Card>
-                    <CardContent className="pt-6">
-                      <div className="flex items-start gap-4">
-                        <Phone className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                        <div>
-                          <h4 className="font-bold mb-1">Call Us</h4>
-                          <p className="text-muted-foreground">+91 1800-QUIT-NOW</p>
-                          <p className="text-sm text-muted-foreground">Mon-Sat, 9 AM - 6 PM IST</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <ContactInfoCard icon={Phone} title="Call Us">
+                    <p className="text-muted-foreground">+91 1800-QUIT-NOW</p>
+                    <p className="text-sm text-muted-foreground">Mon-Sat, 9 AM - 6 PM IST</p>
+                  </ContactInfoCard>
 
-                  <Card>
-                    <CardContent className="pt-6">
-                      <div className="flex items-start gap-4">
-                        <MapPin className="h-6 w-6 text-primary flex-shrink-0 mt-1" />
-                        <div>
-                          <h4 className="font-bold mb-1">Visit Us</h4>
-                          <p className="text-muted-foreground">
-                            Smart Quit Kit HQ<br />
-                            Koramangala, Bangalore<br />
-                            Karnataka 560034, India
-                          </p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                  <ContactInfoCard icon={MapPin} title="Visit Us">
+                    <p className="text-muted-foreground">
+                      Smart Quit Kit HQ<br />
+                      Koramangala, Bangalore<br />
+                      Karnataka 560034, India
+                    </p>
+                  </ContactInfoCard>
                 </div>
 
                 {/* Contact Form */}
@@ -386,24 +387,52 @@ export default function AboutPage() {
                   <CardHeader>
                     <CardTitle>Send us a message</CardTitle>
                   </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Name *</label>
-                      <Input placeholder="Your name" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Email *</label>
-                      <Input type="email" placeholder="your@email.com" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Subject *</label>
-                      <Input placeholder="How can we help?" />
-                    </div>
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Message *</label>
-                      <Textarea placeholder="Your message..." rows={4} />
-                    </div>
-                    <Button className="w-full">Send Message</Button>
+                  <CardContent>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Name *</label>
+                        <Input 
+                          name="name" 
+                          placeholder="Your name" 
+                          value={formData.name}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Email *</label>
+                        <Input 
+                          type="email" 
+                          name="email" 
+                          placeholder="your@email.com"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Subject *</label>
+                        <Input 
+                          name="subject" 
+                          placeholder="How can we help?"
+                          value={formData.subject}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Message *</label>
+                        <Textarea 
+                          name="message" 
+                          placeholder="Your message..." 
+                          rows={4}
+                          value={formData.message}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      <Button type="submit" className="w-full">Send Message</Button>
+                    </form>
                   </CardContent>
                 </Card>
               </div>

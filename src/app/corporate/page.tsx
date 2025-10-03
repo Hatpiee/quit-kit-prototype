@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useCallback, useState, useMemo } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,172 @@ import {
   Target
 } from "lucide-react";
 
+// Memoize stat card
+const StatCard = memo(({ icon: Icon, value, label }: { icon: any, value: string, label: string }) => (
+  <Card className="text-center border-2 border-primary/20">
+    <CardContent className="pt-6">
+      <Icon className="h-12 w-12 text-primary mx-auto mb-4" />
+      <div className="text-4xl font-bold text-primary">{value}</div>
+      <p className="text-muted-foreground mt-2">{label}</p>
+    </CardContent>
+  </Card>
+));
+StatCard.displayName = "StatCard";
+
+// Memoize feature card
+const FeatureCard = memo(({ icon: Icon, title, description, features }: { icon: any, title: string, description: string, features: string[] }) => (
+  <Card>
+    <CardHeader>
+      <Icon className="h-12 w-12 text-primary mb-4" />
+      <CardTitle>{title}</CardTitle>
+      <CardDescription>{description}</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <ul className="space-y-2 text-sm">
+        {features.map((feature, i) => (
+          <li key={i} className="flex items-start gap-2">
+            <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+    </CardContent>
+  </Card>
+));
+FeatureCard.displayName = "FeatureCard";
+
+// Memoize pricing card
+const PricingCard = memo(({ plan, popular }: { plan: any, popular: boolean }) => (
+  <Card className={`border-2 ${popular ? 'border-primary shadow-xl scale-105' : ''}`}>
+    {popular && (
+      <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+        <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
+      </div>
+    )}
+    <CardHeader>
+      <CardTitle>{plan.name}</CardTitle>
+      <div className="mt-4">
+        <span className="text-4xl font-bold">{plan.price}</span>
+        {plan.period && <span className="text-muted-foreground">/{plan.period}</span>}
+      </div>
+      <CardDescription className="mt-2">{plan.description}</CardDescription>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      <ul className="space-y-3">
+        {plan.features.map((feature: string, i: number) => (
+          <li key={i} className="flex items-start gap-2">
+            <Check className="h-5 w-5 text-primary mt-0.5" />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
+      <Button className="w-full" variant={popular ? "default" : "outline"}>
+        Contact Sales
+      </Button>
+    </CardContent>
+  </Card>
+));
+PricingCard.displayName = "PricingCard";
+
+// Memoize testimonial card
+const TestimonialCard = memo(({ company, person, quote }: { company: string, person: string, quote: string }) => (
+  <Card>
+    <CardContent className="pt-6">
+      <div className="flex items-center gap-2 mb-4">
+        {[...Array(5)].map((_, i) => (
+          <Award key={i} className="h-4 w-4 fill-amber-500 text-amber-500" />
+        ))}
+      </div>
+      <p className="text-muted-foreground mb-4 italic">"{quote}"</p>
+      <div>
+        <p className="font-bold">{person}</p>
+        <p className="text-sm text-muted-foreground">{company}</p>
+      </div>
+    </CardContent>
+  </Card>
+));
+TestimonialCard.displayName = "TestimonialCard";
+
 export default function CorporatePage() {
+  const [employees, setEmployees] = useState(100);
+  const [cigarettesPerDay, setCigarettesPerDay] = useState(10);
+  const [formData, setFormData] = useState({
+    name: "",
+    company: "",
+    email: "",
+    phone: "",
+    employeeCount: "",
+    message: ""
+  });
+
+  // Memoize ROI calculations
+  const roiCalculations = useMemo(() => ({
+    healthcare: employees * 25000,
+    productivity: employees * 15000,
+    total: employees * 40000
+  }), [employees]);
+
+  const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  }, []);
+
+  const handleSubmit = useCallback((e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("Form submitted:", formData);
+  }, [formData]);
+
+  const features = useMemo(() => [
+    {
+      icon: Package,
+      title: "Complete Solution",
+      description: "Physical quit kits + digital platform + professional support",
+      features: [
+        "Monthly kit delivery to employees",
+        "Gamified mobile & web app",
+        "Dedicated quit coaches"
+      ]
+    },
+    {
+      icon: BarChart3,
+      title: "HR Analytics Dashboard",
+      description: "Track program effectiveness with real-time data",
+      features: [
+        "Participation & engagement metrics",
+        "Success rates & quit progress",
+        "ROI & cost savings reports"
+      ]
+    },
+    {
+      icon: Shield,
+      title: "Privacy & Compliance",
+      description: "HIPAA compliant with full data privacy",
+      features: [
+        "Anonymous employee data",
+        "Secure data encryption",
+        "Compliance with labor laws"
+      ]
+    }
+  ], []);
+
+  const testimonials = useMemo(() => [
+    {
+      company: "Tech Corp India",
+      person: "Priya Sharma, HR Director",
+      quote: "Smart Quit Kit helped 45% of our smoking employees quit within 6 months. The ROI was incredible!"
+    },
+    {
+      company: "Finance Solutions Ltd",
+      person: "Rahul Mehta, Wellness Manager",
+      quote: "The analytics dashboard gives us great insights. Employees love the gamification aspect."
+    },
+    {
+      company: "Manufacturing Co",
+      person: "Anita Patel, CEO",
+      quote: "This program shows our employees we care about their health. Morale and productivity are up significantly."
+    }
+  ], []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -57,34 +223,10 @@ export default function CorporatePage() {
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-4 gap-8">
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <TrendingUp className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <div className="text-4xl font-bold text-primary">35%</div>
-                  <p className="text-muted-foreground mt-2">Productivity Increase</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <DollarSign className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <div className="text-4xl font-bold text-primary">₹2.5L</div>
-                  <p className="text-muted-foreground mt-2">Avg. Healthcare Savings/Employee</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <Heart className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <div className="text-4xl font-bold text-primary">70%</div>
-                  <p className="text-muted-foreground mt-2">Employee Satisfaction</p>
-                </CardContent>
-              </Card>
-              <Card className="text-center border-2 border-primary/20">
-                <CardContent className="pt-6">
-                  <Clock className="h-12 w-12 text-primary mx-auto mb-4" />
-                  <div className="text-4xl font-bold text-primary">45%</div>
-                  <p className="text-muted-foreground mt-2">Reduced Sick Days</p>
-                </CardContent>
-              </Card>
+              <StatCard icon={TrendingUp} value="35%" label="Productivity Increase" />
+              <StatCard icon={DollarSign} value="₹2.5L" label="Avg. Healthcare Savings/Employee" />
+              <StatCard icon={Heart} value="70%" label="Employee Satisfaction" />
+              <StatCard icon={Clock} value="45%" label="Reduced Sick Days" />
             </div>
           </div>
         </section>
@@ -102,83 +244,9 @@ export default function CorporatePage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              <Card>
-                <CardHeader>
-                  <Package className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>Complete Solution</CardTitle>
-                  <CardDescription>
-                    Physical quit kits + digital platform + professional support
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Monthly kit delivery to employees</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Gamified mobile & web app</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Dedicated quit coaches</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <BarChart3 className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>HR Analytics Dashboard</CardTitle>
-                  <CardDescription>
-                    Track program effectiveness with real-time data
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Participation & engagement metrics</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Success rates & quit progress</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>ROI & cost savings reports</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <Shield className="h-12 w-12 text-primary mb-4" />
-                  <CardTitle>Privacy & Compliance</CardTitle>
-                  <CardDescription>
-                    HIPAA compliant with full data privacy
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Anonymous employee data</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Secure data encryption</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <span>Compliance with labor laws</span>
-                    </li>
-                  </ul>
-                </CardContent>
-              </Card>
+              {features.map((feature, i) => (
+                <FeatureCard key={i} {...feature} />
+              ))}
             </div>
           </div>
         </section>
@@ -196,123 +264,55 @@ export default function CorporatePage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              <Card className="border-2">
-                <CardHeader>
-                  <CardTitle>Starter</CardTitle>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold">₹799</span>
-                    <span className="text-muted-foreground">/employee/month</span>
-                  </div>
-                  <CardDescription className="mt-2">
-                    For companies with 10-50 employees
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Monthly Smart Quit Kit</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Full app access</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Basic HR dashboard</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Email support</span>
-                    </li>
-                  </ul>
-                  <Button className="w-full" variant="outline">
-                    Contact Sales
-                  </Button>
-                </CardContent>
-              </Card>
+              <PricingCard 
+                plan={{ 
+                  name: "Starter", 
+                  price: "₹799", 
+                  period: "/employee/month",
+                  description: "For companies with 10-50 employees",
+                  features: [
+                    "Monthly Smart Quit Kit",
+                    "Full app access",
+                    "Basic HR dashboard",
+                    "Email support"
+                  ]
+                }} 
+                popular={false}
+              />
 
-              <Card className="border-2 border-primary shadow-xl scale-105">
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <Badge className="bg-primary text-primary-foreground">Most Popular</Badge>
-                </div>
-                <CardHeader>
-                  <CardTitle>Growth</CardTitle>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold">₹699</span>
-                    <span className="text-muted-foreground">/employee/month</span>
-                  </div>
-                  <CardDescription className="mt-2">
-                    For companies with 51-200 employees
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Everything in Starter</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Advanced analytics dashboard</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Dedicated account manager</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Quarterly wellness reports</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Priority support</span>
-                    </li>
-                  </ul>
-                  <Button className="w-full">
-                    Contact Sales
-                  </Button>
-                </CardContent>
-              </Card>
+              <PricingCard 
+                plan={{ 
+                  name: "Growth", 
+                  price: "₹699", 
+                  period: "/employee/month",
+                  description: "For companies with 51-200 employees",
+                  features: [
+                    "Everything in Starter",
+                    "Advanced analytics dashboard",
+                    "Dedicated account manager",
+                    "Quarterly wellness reports",
+                    "Priority support"
+                  ]
+                }} 
+                popular={true}
+              />
 
-              <Card className="border-2">
-                <CardHeader>
-                  <CardTitle>Enterprise</CardTitle>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold">Custom</span>
-                  </div>
-                  <CardDescription className="mt-2">
-                    For companies with 200+ employees
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-3">
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Everything in Growth</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>Custom integration (HRMS)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>On-site workshops</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>White-label option</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-primary mt-0.5" />
-                      <span>24/7 dedicated support</span>
-                    </li>
-                  </ul>
-                  <Button className="w-full" variant="outline">
-                    Contact Sales
-                  </Button>
-                </CardContent>
-              </Card>
+              <PricingCard 
+                plan={{ 
+                  name: "Enterprise", 
+                  price: "Custom", 
+                  period: "",
+                  description: "For companies with 200+ employees",
+                  features: [
+                    "Everything in Growth",
+                    "Custom integration (HRMS)",
+                    "On-site workshops",
+                    "White-label option",
+                    "24/7 dedicated support"
+                  ]
+                }} 
+                popular={false}
+              />
             </div>
           </div>
         </section>
@@ -332,11 +332,21 @@ export default function CorporatePage() {
                   <div className="grid md:grid-cols-2 gap-6">
                     <div>
                       <label className="text-sm font-medium mb-2 block">Number of Smoking Employees</label>
-                      <Input type="number" placeholder="100" defaultValue="100" />
+                      <Input 
+                        type="number" 
+                        placeholder="100" 
+                        value={employees}
+                        onChange={(e) => setEmployees(Number(e.target.value))}
+                      />
                     </div>
                     <div>
                       <label className="text-sm font-medium mb-2 block">Average Cigarettes Per Day</label>
-                      <Input type="number" placeholder="10" defaultValue="10" />
+                      <Input 
+                        type="number" 
+                        placeholder="10" 
+                        value={cigarettesPerDay}
+                        onChange={(e) => setCigarettesPerDay(Number(e.target.value))}
+                      />
                     </div>
                   </div>
 
@@ -345,15 +355,15 @@ export default function CorporatePage() {
                     <div className="grid md:grid-cols-3 gap-4">
                       <div>
                         <p className="text-sm text-muted-foreground">Healthcare Costs</p>
-                        <p className="text-2xl font-bold text-primary">₹25,00,000</p>
+                        <p className="text-2xl font-bold text-primary">₹{roiCalculations.healthcare.toLocaleString('en-IN')}</p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Productivity Gains</p>
-                        <p className="text-2xl font-bold text-primary">₹15,00,000</p>
+                        <p className="text-2xl font-bold text-primary">₹{roiCalculations.productivity.toLocaleString('en-IN')}</p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Total ROI</p>
-                        <p className="text-2xl font-bold text-primary">₹40,00,000</p>
+                        <p className="text-2xl font-bold text-primary">₹{roiCalculations.total.toLocaleString('en-IN')}</p>
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground">
@@ -377,38 +387,40 @@ export default function CorporatePage() {
                     Fill out the form and our team will contact you within 24 hours
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Your Name *</label>
-                      <Input placeholder="John Doe" />
+                <CardContent>
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Your Name *</label>
+                        <Input name="name" placeholder="John Doe" value={formData.name} onChange={handleInputChange} required />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Company Name *</label>
+                        <Input name="company" placeholder="Acme Inc." value={formData.company} onChange={handleInputChange} required />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Work Email *</label>
+                        <Input type="email" name="email" placeholder="john@company.com" value={formData.email} onChange={handleInputChange} required />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium mb-2 block">Phone Number *</label>
+                        <Input type="tel" name="phone" placeholder="+91 98765 43210" value={formData.phone} onChange={handleInputChange} required />
+                      </div>
                     </div>
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Company Name *</label>
-                      <Input placeholder="Acme Inc." />
-                    </div>
-                  </div>
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-sm font-medium mb-2 block">Work Email *</label>
-                      <Input type="email" placeholder="john@company.com" />
+                      <label className="text-sm font-medium mb-2 block">Number of Employees *</label>
+                      <Input type="number" name="employeeCount" placeholder="100" value={formData.employeeCount} onChange={handleInputChange} required />
                     </div>
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Phone Number *</label>
-                      <Input type="tel" placeholder="+91 98765 43210" />
+                      <label className="text-sm font-medium mb-2 block">Message</label>
+                      <Textarea name="message" placeholder="Tell us about your wellness goals..." rows={4} value={formData.message} onChange={handleInputChange} />
                     </div>
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Number of Employees *</label>
-                    <Input type="number" placeholder="100" />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block">Message</label>
-                    <Textarea placeholder="Tell us about your wellness goals..." rows={4} />
-                  </div>
-                  <Button className="w-full" size="lg">
-                    Submit Request
-                  </Button>
+                    <Button type="submit" className="w-full" size="lg">
+                      Submit Request
+                    </Button>
+                  </form>
                 </CardContent>
               </Card>
             </div>
@@ -425,37 +437,8 @@ export default function CorporatePage() {
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  company: "Tech Corp India",
-                  person: "Priya Sharma, HR Director",
-                  quote: "Smart Quit Kit helped 45% of our smoking employees quit within 6 months. The ROI was incredible!"
-                },
-                {
-                  company: "Finance Solutions Ltd",
-                  person: "Rahul Mehta, Wellness Manager",
-                  quote: "The analytics dashboard gives us great insights. Employees love the gamification aspect."
-                },
-                {
-                  company: "Manufacturing Co",
-                  person: "Anita Patel, CEO",
-                  quote: "This program shows our employees we care about their health. Morale and productivity are up significantly."
-                }
-              ].map((testimonial, i) => (
-                <Card key={i}>
-                  <CardContent className="pt-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      {[...Array(5)].map((_, i) => (
-                        <Award key={i} className="h-4 w-4 fill-amber-500 text-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-muted-foreground mb-4 italic">"{testimonial.quote}"</p>
-                    <div>
-                      <p className="font-bold">{testimonial.person}</p>
-                      <p className="text-sm text-muted-foreground">{testimonial.company}</p>
-                    </div>
-                  </CardContent>
-                </Card>
+              {testimonials.map((testimonial, i) => (
+                <TestimonialCard key={i} {...testimonial} />
               ))}
             </div>
           </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,77 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Check, X, Sparkles } from "lucide-react";
 import Link from "next/link";
+
+// Memoize plan card component
+const PlanCard = memo(({ plan, index }: { plan: any, index: number }) => (
+  <Card 
+    className={`relative ${
+      plan.popular 
+        ? 'border-2 border-primary shadow-2xl scale-105' 
+        : 'border'
+    }`}
+  >
+    {plan.popular && (
+      <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+        <Badge className="bg-primary text-primary-foreground flex items-center gap-1 px-4 py-1">
+          <Sparkles className="h-3 w-3" />
+          Most Popular
+        </Badge>
+      </div>
+    )}
+    
+    <CardHeader className="space-y-4 pb-6">
+      <CardTitle className="text-2xl">{plan.name}</CardTitle>
+      <div className="space-y-2">
+        <div className="flex items-baseline gap-2">
+          <span className="text-4xl font-bold">{plan.price}</span>
+          <span className="text-muted-foreground">/{plan.period}</span>
+        </div>
+      </div>
+      <CardDescription>{plan.description}</CardDescription>
+    </CardHeader>
+
+    <CardContent className="space-y-6">
+      <ul className="space-y-3">
+        {plan.features.map((feature: any, i: number) => (
+          <li key={i} className="flex items-start gap-3">
+            {feature.included ? (
+              <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+            ) : (
+              <X className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
+            )}
+            <span className={feature.included ? '' : 'text-muted-foreground'}>
+              {feature.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <Button 
+        className="w-full" 
+        variant={plan.popular ? "default" : "outline"}
+        size="lg"
+        asChild
+      >
+        <Link href="/dashboard" prefetch={true}>{plan.cta}</Link>
+      </Button>
+    </CardContent>
+  </Card>
+));
+PlanCard.displayName = "PlanCard";
+
+// Memoize FAQ card
+const FAQCard = memo(({ question, answer }: { question: string, answer: string }) => (
+  <Card>
+    <CardHeader>
+      <CardTitle className="text-xl">{question}</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <p className="text-muted-foreground">{answer}</p>
+    </CardContent>
+  </Card>
+));
+FAQCard.displayName = "FAQCard";
 
 const plans = [
   {
@@ -71,7 +143,34 @@ const plans = [
   },
 ];
 
+const faqs = [
+  {
+    q: "Can I switch plans anytime?",
+    a: "Yes! You can upgrade or downgrade your plan at any time. Changes take effect at the start of your next billing cycle."
+  },
+  {
+    q: "What's included in the physical kit?",
+    a: "The Quit-Kit includes herbal inhalers, nicotine patches/gums, herbal teas, stress-relief tools, and motivational materials delivered monthly."
+  },
+  {
+    q: "Is there a money-back guarantee?",
+    a: "Yes, we offer a 30-day money-back guarantee for Premium and Kit subscriptions if you're not satisfied."
+  },
+  {
+    q: "How does the AI craving support work?",
+    a: "Our AI assistant provides instant personalized support when cravings strike, including breathing exercises, distraction techniques, and motivational messages."
+  },
+  {
+    q: "Can companies purchase kits for employees?",
+    a: "Absolutely! We offer special corporate wellness packages with bulk discounts and analytics dashboards for HR teams. Contact us for more details."
+  }
+];
+
 export default function PlansPage() {
+  // Memoize plans to prevent recreation
+  const memoizedPlans = useMemo(() => plans, []);
+  const memoizedFaqs = useMemo(() => faqs, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -96,61 +195,8 @@ export default function PlansPage() {
         <section className="py-20">
           <div className="container mx-auto px-4">
             <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
-              {plans.map((plan, index) => (
-                <Card 
-                  key={index}
-                  className={`relative ${
-                    plan.popular 
-                      ? 'border-2 border-primary shadow-2xl scale-105' 
-                      : 'border'
-                  }`}
-                >
-                  {plan.popular && (
-                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                      <Badge className="bg-primary text-primary-foreground flex items-center gap-1 px-4 py-1">
-                        <Sparkles className="h-3 w-3" />
-                        Most Popular
-                      </Badge>
-                    </div>
-                  )}
-                  
-                  <CardHeader className="space-y-4 pb-6">
-                    <CardTitle className="text-2xl">{plan.name}</CardTitle>
-                    <div className="space-y-2">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-4xl font-bold">{plan.price}</span>
-                        <span className="text-muted-foreground">/{plan.period}</span>
-                      </div>
-                    </div>
-                    <CardDescription>{plan.description}</CardDescription>
-                  </CardHeader>
-
-                  <CardContent className="space-y-6">
-                    <ul className="space-y-3">
-                      {plan.features.map((feature, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          {feature.included ? (
-                            <Check className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                          ) : (
-                            <X className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-0.5" />
-                          )}
-                          <span className={feature.included ? '' : 'text-muted-foreground'}>
-                            {feature.name}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <Button 
-                      className="w-full" 
-                      variant={plan.popular ? "default" : "outline"}
-                      size="lg"
-                      asChild
-                    >
-                      <Link href="/dashboard">{plan.cta}</Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+              {memoizedPlans.map((plan, index) => (
+                <PlanCard key={index} plan={plan} index={index} />
               ))}
             </div>
           </div>
@@ -261,36 +307,8 @@ export default function PlansPage() {
             </div>
 
             <div className="space-y-6">
-              {[
-                {
-                  q: "Can I switch plans anytime?",
-                  a: "Yes! You can upgrade or downgrade your plan at any time. Changes take effect at the start of your next billing cycle."
-                },
-                {
-                  q: "What's included in the physical kit?",
-                  a: "The Quit-Kit includes herbal inhalers, nicotine patches/gums, herbal teas, stress-relief tools, and motivational materials delivered monthly."
-                },
-                {
-                  q: "Is there a money-back guarantee?",
-                  a: "Yes, we offer a 30-day money-back guarantee for Premium and Kit subscriptions if you're not satisfied."
-                },
-                {
-                  q: "How does the AI craving support work?",
-                  a: "Our AI assistant provides instant personalized support when cravings strike, including breathing exercises, distraction techniques, and motivational messages."
-                },
-                {
-                  q: "Can companies purchase kits for employees?",
-                  a: "Absolutely! We offer special corporate wellness packages with bulk discounts and analytics dashboards for HR teams. Contact us for more details."
-                }
-              ].map((faq, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <CardTitle className="text-xl">{faq.q}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">{faq.a}</p>
-                  </CardContent>
-                </Card>
+              {memoizedFaqs.map((faq, i) => (
+                <FAQCard key={i} question={faq.q} answer={faq.a} />
               ))}
             </div>
           </div>
@@ -307,10 +325,10 @@ export default function PlansPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" variant="secondary" asChild className="text-lg">
-                <Link href="/dashboard">Start Free Now</Link>
+                <Link href="/dashboard" prefetch={true}>Start Free Now</Link>
               </Button>
               <Button size="lg" variant="outline" className="text-lg border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
-                <Link href="/corporate">Corporate Plans</Link>
+                <Link href="/corporate" prefetch={true}>Corporate Plans</Link>
               </Button>
             </div>
           </div>
