@@ -118,7 +118,7 @@ const plans = [
   },
   {
     name: "Premium",
-    price: "₹499",
+    price: "₹999",
     period: "per month",
     description: "Unlock advanced features and support",
     features: [
